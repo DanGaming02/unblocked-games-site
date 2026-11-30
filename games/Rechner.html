@@ -3389,7 +3389,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 #app .keyboard:not(.hidden){padding-bottom:max(calc(8 * var(--u)),env(safe-area-inset-bottom,0px))}
 @media(display-mode:standalone){html,body{min-height:100lvh}#app{position:absolute;top:0;bottom:auto;height:100%;min-height:100lvh}}
 html.app-screen #app{position:absolute;top:0;bottom:auto;height:100%;min-height:100lvh}
-</style></head><body><script>MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;</script>
+</style><style>.live-result{display:block;padding:6px 4px 10px;color:#28272c;font:inherit;white-space:pre}.live-result:empty{display:none}.row .entry{width:100%;min-width:0}.row .expr{cursor:text}.row .result{margin-top:.45em}.entry:has(.live-result:not(:empty)){height:auto}</style></head><body><script>MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;</script>
 <div id="deviceBattery" hidden role="status" aria-label="Akku"><b id="batteryPercent"></b><span class="battery-square"><i></i></span><span id="batteryTime"></span></div><div id="app"><div class="status"><span id="appTitle"></span><span id="timer"></span></div><div class="workspace"><nav class="rail"><button id="menuButton" aria-label="Menü">☰</button><button data-panel="algebra" class="selected"><span class="icon">▦</span>Algebra</button><button data-panel="tools"><span class="icon">◯△</span>Werkzeuge</button><button data-panel="table"><span class="icon">▥</span>Tabelle</button><button data-panel="sheet" aria-label="Tabellenkalkulation" aria-pressed="false"><span class="icon">▦</span>Tabellenkalkul<br>ation</button></nav><section class="algebra"><div id="algebraPanel"><div id="rows"></div><div class="entry"><button id="add" aria-label="Eingabe hinzufügen">+</button><div class="math-entry"><math-field id="input" math-virtual-keyboard-policy="manual" smart-fence="off" aria-label="Mathematische Eingabe"></math-field><span class="entry-hint" aria-hidden="true">Eingabe…</span></div></div><div id="error" class="error"></div></div><div id="otherPanel" class="panel hidden"></div><div class="brand">◌ &nbsp;GeoGebra Rechner Suite</div></section><section class="graph"><canvas id="graph"></canvas><button class="gear" id="settings" aria-label="Einstellungen">⚙</button><div class="zoom"><button id="zoomOut" aria-label="Verkleinern">−</button><button id="home" aria-label="Ansicht zurücksetzen">⌂</button><button id="zoomIn" aria-label="Vergrößern">+</button></div></section></div><section id="keyboard" class="keyboard"><div class="tabs"><button data-keytab="123" class="active">123</button><button data-keytab="fx">f(x)</button><button data-keytab="abc">ABC</button><button data-keytab="symbols">#&¬</button><button class="hide" id="commandKeys" aria-label="Befehle öffnen" aria-haspopup="dialog">•••</button></div><div id="keys" class="keys"></div></section></div><div id="overlay" class="hidden"></div><input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 'use strict';
@@ -3411,8 +3411,61 @@ function decorateKey(b,k,c){if(['x','y','π','e'].includes(k))b.classList.add('m
 function tick(){$('appTitle').textContent=exam?'Rechner Suite':'';$('timer').textContent=exam?duration():''}setInterval(tick,1000);tick();
 // Recursive-descent parser: only mathematical tokens, no JavaScript evaluation.
 function compile(source,surfaceMode=false){let s=source.trim().replace(/^(?:[a-zA-Z]\(x\)|y)\s*=/,'').replace(/π/g,'pi').replace(/²/g,'^2').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/√/g,'sqrt');const tokens=s.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[a-zA-Z]+|[()+\-*/^,]/g)||[];if(tokens.join('')!==s.replace(/\s/g,''))throw Error('Dieses Zeichen wird nicht unterstützt.');let p=0;const funcs={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sqrt:Math.sqrt,abs:Math.abs,ln:Math.log,log:Math.log10,exp:Math.exp,floor:Math.floor,ceil:Math.ceil};function atom(){const t=tokens[p++];if(t==='('){const n=sum();if(tokens[p++]!==')')throw Error('Schließende Klammer fehlt.');return n}if(/^\d|^\./.test(t||'')){const n=Number(t);return()=>n}if(t==='x')return x=>x;if(t==='y'&&surfaceMode)return (x,y)=>y;if(t==='pi')return()=>Math.PI;if(t==='e')return()=>Math.E;if(t==='ans'){const value=lastAnswer;return()=>value};if(t==='a')return()=>parameters.a;if(Object.prototype.hasOwnProperty.call(funcs,t)){if(tokens[p++]!=='(')throw Error('Funktion mit Klammern eingeben.');const n=sum();if(tokens[p++]!==')')throw Error('Schließende Klammer fehlt.');return (x,y)=>funcs[t](n(x,y))}throw Error('Unbekannter Ausdruck: '+(t||'leer'))}function power(){let a=atom();if(tokens[p]==='^'){p++;let b=unary(),v=a;a=(x,y)=>v(x,y)**b(x,y)}return a}function unary(){if(tokens[p]==='-'){p++;let a=unary();return (x,y)=>-a(x,y)}if(tokens[p]==='+'){p++;return unary()}return power()}function product(){let a=unary();while(p<tokens.length){let t=tokens[p],implicit=t==='('||/^[a-zA-Z\d.]/.test(t);if(t!=='*'&&t!=='/'&&!implicit)break;if(!implicit)p++;let b=unary(),v=a;a=t==='/'?(x,y)=>v(x,y)/b(x,y):(x,y)=>v(x,y)*b(x,y)}return a}function sum(){let a=product();while(tokens[p]==='+'||tokens[p]==='-'){let t=tokens[p++],b=product(),v=a;a=t==='+'?(x,y)=>v(x,y)+b(x,y):(x,y)=>v(x,y)-b(x,y)}return a}const fn=sum();if(p!==tokens.length)throw Error('Eingabe prüfen.');return fn}
-function submit(){const s=mathSource().trim();if(!s)return;try{if(input.value.includes('\\placeholder'))throw Error('Bitte fülle alle Teile des Ausdrucks aus.');const fn=compile(s),isFunction=/\bx\b|\dx/.test(s);let result=fn(0);if(!isFunction&&!Number.isFinite(result))throw Error('Kein endliches reelles Ergebnis.');expressions.push({text:s,fn,isFunction,color:colors[expressions.length%colors.length]});if(!isFunction)lastAnswer=result;input.value='';$('error').textContent='';renderRows();draw();if(panel==='table')showPanel('table')}catch(e){$('error').textContent=e.message}}
-function renderRows(){$('rows').innerHTML='';expressions.forEach((e,i)=>{const row=document.createElement('div');row.className='row';row.innerHTML='<span class="dot" style="background:'+e.color+'"></span><div class="expr">'+escapeHTML(e.text)+(e.isFunction||!showValues?'':'<div class="result">= '+Number(e.fn(0).toFixed(decimals))+'</div>')+'</div>';const marker=row.querySelector('.dot');
+const entry=document.querySelector('.entry');
+const entryHome=document.createComment('Eingabe');
+entry.before(entryHome);
+const preview=document.createElement('output');
+preview.className='live-result';
+preview.setAttribute('aria-live','polite');
+document.querySelector('.math-entry').append(preview);
+let editing=null, newDraft='';
+function readExpression(){
+ const text=mathSource().trim();
+ if(!text||input.value.includes('\\placeholder'))throw Error('Bitte vervollständige die Eingabe.');
+ const fn=compile(text),isFunction=/\bx\b|\dx/.test(text);
+ if(!isFunction&&!Number.isFinite(fn(0)))throw Error('Kein endliches reelles Ergebnis.');
+ return {text,latex:input.value,fn,isFunction};
+}
+function updatePreview(){
+ let value='';
+ try{const e=readExpression();if(!e.isFunction&&showValues)value='=    '+Number(e.fn(0).toFixed(decimals))}catch{}
+ preview.textContent=value;
+}
+function finishEdit(){
+ entryHome.after(entry);
+ input.value=newDraft;
+ newDraft='';editing=null;
+ $('error').textContent='';
+ updatePreview();syncEntryHint();
+}
+function editRow(e,row){
+ if(editing===e)return;
+ if(editing){if(!submit(false))return;row=$('rows').children[expressions.indexOf(e)]}
+ newDraft=input.value;editing=e;
+ row.replaceChildren(entry);
+ input.value=e.latex||'';
+ if(!e.latex)input.insert(e.text,{format:'ascii-math'});
+ updatePreview();input.focus();
+}
+function submit(focus=true){
+ if(!input.value.trim())return false;
+ try{
+  const e=readExpression();
+  if(editing)Object.assign(editing,e);
+  else expressions.push({...e,color:colors[expressions.length%colors.length]});
+  if(!e.isFunction)lastAnswer=e.fn(0);
+  finishEdit();renderRows();draw();
+  if(focus)input.focus();
+  if(panel==='table')showPanel('table');
+  return true;
+ }catch(error){$('error').textContent=error.message;return false}
+}
+input.addEventListener('input',updatePreview);
+function renderRows(){if(editing)finishEdit();$('rows').innerHTML='';expressions.forEach((e,i)=>{const row=document.createElement('div');row.className='row';row.innerHTML='<span class="dot" style="background:'+e.color+'"></span><div class="expr">'+escapeHTML(e.text)+(e.isFunction||!showValues?'':'<div class="result">= '+Number(e.fn(0).toFixed(decimals))+'</div>')+'</div>';const expr=row.querySelector('.expr');
+expr.tabIndex=0;expr.setAttribute('role','button');expr.setAttribute('aria-label',e.text+' bearbeiten');
+expr.onclick=()=>editRow(e,row);
+expr.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();editRow(e,row)}};
+const marker=row.querySelector('.dot');
 if(e.isFunction){
  const toggle=document.createElement('button');
  toggle.className='curve-toggle';toggle.style.setProperty('--curve',e.color);
@@ -3440,7 +3493,7 @@ function mathKey(k,c){
  insert(({'×':'*','÷':'/','−':'-'})[k]||k);
 }
 const leftKeys={ '123':['x','y','π','e','□²','□ⁿ','√□','|□|','<','>','1/□','÷','ans',',','(',')'],fx:['sin(','cos(','tan(','ln(','asin(','acos(','atan(','log(','sqrt(','abs(','exp(','^','x','π','(',')'],abc:['a','b','c','d','e','f','g','h','i','j','k','l','x','y','(',')'],symbols:['<','>','=','π','^','sqrt(','abs(','e','+','−','×','÷','ans',',','(',')']};
-function keyboard(tab='123'){const right=['7','8','9','×','÷','4','5','6','+','−','1','2','3','=','⌫','0','.','‹','›','↵'];$('keys').innerHTML='';for(let r=0;r<4;r++){for(let c=0;c<10;c++){if(c===4){$('keys').append(document.createElement('span'));continue}const k=c<4?leftKeys[tab][r*4+c]:right[r*5+c-5],b=action(k,()=>mathKey(k,c));decorateKey(b,k,c);b.onpointerdown=e=>e.preventDefault();if(['⌫','‹','›','↵','ans'].includes(k))b.classList.add('special');$('keys').append(b)}}}keyboard();document.querySelectorAll('[data-keytab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-keytab]').forEach(x=>x.classList.toggle('active',x===b));keyboard(b.dataset.keytab)});$('commandKeys').onclick=commandCatalog;input.onfocus=()=>$('keyboard').classList.remove('hidden');input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit();}if(e.key==='Escape')input.blur()};$('add').onclick=()=>input.value?submit():input.focus();
+function keyboard(tab='123'){const right=['7','8','9','×','÷','4','5','6','+','−','1','2','3','=','⌫','0','.','‹','›','↵'];$('keys').innerHTML='';for(let r=0;r<4;r++){for(let c=0;c<10;c++){if(c===4){$('keys').append(document.createElement('span'));continue}const k=c<4?leftKeys[tab][r*4+c]:right[r*5+c-5],b=action(k,()=>{mathKey(k,c);updatePreview()});decorateKey(b,k,c);b.onpointerdown=e=>e.preventDefault();if(['⌫','‹','›','↵','ans'].includes(k))b.classList.add('special');$('keys').append(b)}}}keyboard();document.querySelectorAll('[data-keytab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-keytab]').forEach(x=>x.classList.toggle('active',x===b));keyboard(b.dataset.keytab)});$('commandKeys').onclick=commandCatalog;input.onfocus=()=>$('keyboard').classList.remove('hidden');input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit();}if(e.key==='Escape'){if(editing){finishEdit();renderRows()}input.blur()}};$('add').onclick=()=>input.value?submit():input.focus();
 function showPanel(name){panel=name;document.querySelectorAll('[data-panel]').forEach(b=>b.classList.toggle('selected',b.dataset.panel===name));$('algebraPanel').classList.toggle('hidden',name!=='algebra');$('otherPanel').classList.toggle('hidden',name==='algebra');const p=$('otherPanel');if(name==='tools'){p.innerHTML='<h3>Werkzeuge</h3><p>Wähle ein Werkzeug und tippe in die Grafik.</p>';p.append(action('Punkt',()=>{tool='point';toast('Tippe in die Grafik, um Punkte zu setzen.')}),action('Verschieben',()=>tool=null),action('Punkte löschen',()=>{points=[];draw()}))}if(name==='table'){const f=expressions.filter(e=>e.isFunction);p.innerHTML='<h3>Wertetabelle</h3>'+(f.length?'<table><tr><th>x</th>'+f.map(e=>'<th>'+escapeHTML(e.text)+'</th>').join('')+'</tr>'+Array.from({length:11},(_,i)=>i-5).map(x=>'<tr><td>'+x+'</td>'+f.map(e=>'<td>'+Number(e.fn(x).toPrecision(6))+'</td>').join('')+'</tr>').join('')+'</table>':'<p>Gib zuerst eine Funktion ein, z. B. x^2.</p>')}if(name==='sheet'){p.innerHTML='<h3>Tabellenkalkulation</h3><p class="note">Zahlen oder einfache Formeln, z. B. =2+3</p><table><tr><th></th><th>A</th><th>B</th></tr>'+Array.from({length:10},(_,i)=>'<tr><th>'+(i+1)+'</th><td><input aria-label="A'+(i+1)+'"></td><td><input aria-label="B'+(i+1)+'"></td></tr>').join('')+'</table>';p.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(i.value.startsWith('=')){try{i.value=compile(i.value.slice(1))(0)}catch{toast('Formel nicht unterstützt.')}}})}}document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>showPanel(b.dataset.panel));
 
 // The existing spreadsheet navigation item doubles as the unobtrusive toggle.
