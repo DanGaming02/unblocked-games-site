@@ -3389,7 +3389,18 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 #app .keyboard:not(.hidden){padding-bottom:max(calc(8 * var(--u)),env(safe-area-inset-bottom,0px))}
 @media(display-mode:standalone){html,body{min-height:100lvh}#app{position:absolute;top:0;bottom:auto;height:100%;min-height:100lvh}}
 html.app-screen #app{position:absolute;top:0;bottom:auto;height:100%;min-height:100lvh}
-</style><style>.live-result{display:block;padding:6px 4px 10px;color:#28272c;font:inherit;white-space:pre}.live-result:empty{display:none}.row .entry{width:100%;min-width:0}.row .expr{cursor:text}.row .result{margin-top:.45em}.entry:has(.live-result:not(:empty)){height:auto}</style></head><body><script>MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;</script>
+</style><style>.live-result{display:block;padding:6px 4px 10px;color:#28272c;font:inherit;white-space:pre}.live-result:empty{display:none}.row .entry{width:100%;min-width:0}.row .expr{cursor:text}.row .result{margin-top:.45em}.entry:has(.live-result:not(:empty)){height:auto}</style><style>
+#rows .row{--marker:clamp(15px,1.55vw,32px);display:grid;grid-template-columns:var(--marker) minmax(0,1fr) auto;align-items:center;column-gap:clamp(10px,2.1vw,43px);margin:0;padding:clamp(9px,.9vw,19px) 5.5% clamp(9px,.9vw,19px) 7.5%;border:0;position:relative}
+#rows .row:after{content:"";position:absolute;height:1px;background:#dedde4;bottom:0;left:21%;right:8%;pointer-events:none}
+#rows .dot,#rows .curve-toggle{width:var(--marker);height:var(--marker);border-radius:50%}
+#rows .dot{background:#b4b3bb!important}
+#rows .curve-toggle[aria-pressed=true]{background:color-mix(in srgb,var(--curve) 43%,white);border-color:var(--curve);box-shadow:none}
+#rows .formula,#rows .result{font-size:clamp(16px,1.55vw,32px);color:#29282e}
+#rows .formula math{font-size:1em}.row .result{display:flex;align-items:baseline;gap:clamp(16px,2.5vw,48px);padding:0;margin-top:.65em}.row .result span{color:#88878c}
+#rows .row-menu{align-self:start;min-width:32px;min-height:32px;color:#74737c;letter-spacing:1px;padding:2px;background:transparent}
+#rows .row:has(.entry){display:block;padding:0}
+@media(max-width:650px){#rows .row{column-gap:5px;padding-inline:4px}#rows .row-menu{min-width:24px}}
+</style></head><body><script>MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;</script>
 <div id="deviceBattery" hidden role="status" aria-label="Akku"><b id="batteryPercent"></b><span class="battery-square"><i></i></span><span id="batteryTime"></span></div><div id="app"><div class="status"><span id="appTitle"></span><span id="timer"></span></div><div class="workspace"><nav class="rail"><button id="menuButton" aria-label="Menü">☰</button><button data-panel="algebra" class="selected"><span class="icon">▦</span>Algebra</button><button data-panel="tools"><span class="icon">◯△</span>Werkzeuge</button><button data-panel="table"><span class="icon">▥</span>Tabelle</button><button data-panel="sheet" aria-label="Tabellenkalkulation" aria-pressed="false"><span class="icon">▦</span>Tabellenkalkul<br>ation</button></nav><section class="algebra"><div id="algebraPanel"><div id="rows"></div><div class="entry"><button id="add" aria-label="Eingabe hinzufügen">+</button><div class="math-entry"><math-field id="input" math-virtual-keyboard-policy="manual" smart-fence="off" aria-label="Mathematische Eingabe"></math-field><span class="entry-hint" aria-hidden="true">Eingabe…</span></div></div><div id="error" class="error"></div></div><div id="otherPanel" class="panel hidden"></div><div class="brand">◌ &nbsp;GeoGebra Rechner Suite</div></section><section class="graph"><canvas id="graph"></canvas><button class="gear" id="settings" aria-label="Einstellungen">⚙</button><div class="zoom"><button id="zoomOut" aria-label="Verkleinern">−</button><button id="home" aria-label="Ansicht zurücksetzen">⌂</button><button id="zoomIn" aria-label="Vergrößern">+</button></div></section></div><section id="keyboard" class="keyboard"><div class="tabs"><button data-keytab="123" class="active">123</button><button data-keytab="fx">f(x)</button><button data-keytab="abc">ABC</button><button data-keytab="symbols">#&¬</button><button class="hide" id="commandKeys" aria-label="Befehle öffnen" aria-haspopup="dialog">•••</button></div><div id="keys" class="keys"></div></section></div><div id="overlay" class="hidden"></div><input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 'use strict';
@@ -3462,6 +3473,18 @@ function submit(focus=true){
 }
 input.addEventListener('input',updatePreview);
 function renderRows(){if(editing)finishEdit();$('rows').innerHTML='';expressions.forEach((e,i)=>{const row=document.createElement('div');row.className='row';row.innerHTML='<span class="dot" style="background:'+e.color+'"></span><div class="expr">'+escapeHTML(e.text)+(e.isFunction||!showValues?'':'<div class="result">= '+Number(e.fn(0).toFixed(decimals))+'</div>')+'</div>';const expr=row.querySelector('.expr');
+const formula=document.createElement('span');formula.className='formula';
+formula.textContent=e.text;
+if(e.latex){
+ try{
+  const math=new DOMParser().parseFromString('<math xmlns="http://www.w3.org/1998/Math/MathML">'+MathLive.convertLatexToMathMl(e.latex)+'</math>','application/xml');
+  if(!math.querySelector('parsererror'))formula.replaceChildren(document.importNode(math.documentElement,true));
+ }catch{}
+}
+expr.firstChild.replaceWith(formula);
+const result=expr.querySelector('.result');
+if(result){const value=result.textContent.slice(2);result.replaceChildren();const equals=document.createElement('span');equals.textContent='=';result.append(equals,value)}
+
 expr.tabIndex=0;expr.setAttribute('role','button');expr.setAttribute('aria-label',e.text+' bearbeiten');
 expr.onclick=()=>editRow(e,row);
 expr.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();editRow(e,row)}};
@@ -3474,7 +3497,11 @@ if(e.isFunction){
  toggle.onclick=()=>{e.hidden=!e.hidden;toggle.setAttribute('aria-pressed',String(!e.hidden));draw()};
  marker.replaceWith(toggle);
 }
-row.append(action('×',()=>{expressions.splice(i,1);renderRows();draw()}));$('rows').append(row)});document.querySelector('.brand').style.display=expressions.length?'none':''}
+const more=action('•••',()=>{
+ modal('<h2>Ausdruck</h2><div class="actions"></div>');
+ actions([['Abbrechen',close],['Bearbeiten',()=>{close();editRow(e,row)}],['Löschen',()=>{close();expressions.splice(i,1);renderRows();draw()}]]);
+});
+more.className='row-menu';more.setAttribute('aria-label','Optionen für '+e.text);row.append(more);$('rows').append(row)});document.querySelector('.brand').style.display=expressions.length?'none':''}
 function resize(){scale=canvas.clientWidth/14.5*zoomFactor;const r=canvas.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}new ResizeObserver(resize).observe(canvas);
 function draw(){const w=canvas.clientWidth,h=canvas.clientHeight,ox=w/2+panX,oy=(h+$('keyboard').offsetHeight)/2+panY;ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);const step=scale;function lines(sp,color){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=.6;for(let x=((ox%sp)+sp)%sp;x<w;x+=sp){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=((oy%sp)+sp)%sp;y<h;y+=sp){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke()}if(grid){lines(step/5,'#dedfdd');lines(step,'#a1a5a0')}ctx.beginPath();ctx.strokeStyle='#555';ctx.lineWidth=1;ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.moveTo(ox-5,7);ctx.lineTo(ox,1);ctx.lineTo(ox+5,7);ctx.stroke();ctx.font=Math.max(11,canvas.clientWidth/65)+'px GeoGebraSans';ctx.fillStyle='#62665f';for(let i=Math.ceil(-ox/step);i<(w-ox)/step;i++){ctx.fillText(String(i).replace('-','−'),ox+i*step-(i===0?20:5),Math.max(14,Math.min(h-4,oy+19)))}for(let i=Math.ceil((oy-h)/step);i<oy/step;i++){if(i)ctx.fillText(String(i).replace('-','−'),Math.max(4,Math.min(w-22,ox-23)),oy-i*step+5)}expressions.filter(e=>e.isFunction).forEach(e=>{ctx.beginPath();ctx.strokeStyle=e.color;ctx.lineWidth=2.4;let last=null;for(let px=0;px<=w;px++){const y=oy-e.fn((px-ox)/step)*step;if(!Number.isFinite(y)||Math.abs(y)>h*20){last=null;continue}if(last===null||Math.abs(y-last)>h)ctx.moveTo(px,y);else ctx.lineTo(px,y);last=y}ctx.stroke()});points.forEach((p,i)=>{const x=ox+p.x*step,y=oy-p.y*step;ctx.fillStyle='#6554c0';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillText(String.fromCharCode(65+i),x+9,y-9)})}
 let drag=null;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,px:panX,py:panY};if(tool==='point'){const r=canvas.getBoundingClientRect();points.push({x:(e.clientX-r.left-canvas.clientWidth/2-panX)/scale,y:((canvas.clientHeight+$('keyboard').offsetHeight)/2+panY-e.clientY+r.top)/scale});draw();drag=null}};canvas.onpointermove=e=>{if(drag){panX=drag.px+e.clientX-drag.x;panY=drag.py+e.clientY-drag.y;draw()}};canvas.onpointerup=()=>drag=null;canvas.onwheel=e=>{e.preventDefault();zoomFactor=Math.max(.3,Math.min(4,zoomFactor*(e.deltaY<0?1.1:.9)));resize()};$('zoomIn').onclick=()=>{zoomFactor=Math.min(4,zoomFactor*1.2);resize()};$('zoomOut').onclick=()=>{zoomFactor=Math.max(.3,zoomFactor/1.2);resize()};$('home').onclick=()=>{zoomFactor=1;panX=panY=0;resize()};
