@@ -3355,7 +3355,7 @@ DEALINGS IN THE SOFTWARE.
 <style>.mode-fields{display:grid;gap:14px}.mode-fields label{display:grid;grid-template-columns:minmax(8em,1fr) 1fr;align-items:center;gap:8px}.mode-fields input,.sheet input{font:inherit;min-width:0;width:100%;box-sizing:border-box}.mode-fields canvas{width:100%;background:#faf9fd}.mode-fields output{color:#51429c}.sheet{overflow:auto}.sheet td{min-width:48px}.sheet td:first-child{min-width:24px;background:#f5f5f5}.sheet input{border:0;background:transparent}.rail button.selected{background:#eeebfc;color:#51459a}.row:focus-within,.entry:focus-within{box-shadow:inset 3px 0 #6554c0}.dot{border-radius:50%}button:focus-visible{outline:2px solid #6554c0;outline-offset:-2px}</style><style>.row .curve-toggle{box-sizing:border-box;align-self:center;flex:0 0 18px;width:18px;height:18px;padding:0;margin:0;border-radius:50%;border:2px solid var(--curve);background:white}.row .curve-toggle[aria-pressed=true]{background:var(--curve);box-shadow:inset 0 0 0 2px white}.rail button.selected:not(#menuButton){box-shadow:inset 3px 0 #6554c0}.mode-fields input:not([type=range]){border:1px solid #b9b6c4;border-radius:4px;padding:8px}.values-table tr:focus-within{background:#f4f1ff}.graph .zoom button:active{background:#ebe7fc}.graph .gear:focus-visible,.tool-tile:focus-visible{outline:2px solid #6554c0}</style><style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 #app{position:fixed;inset:0;height:auto;box-sizing:border-box;padding-block:0}
-#app.exam .status{box-sizing:content-box;padding-top:calc(env(safe-area-inset-top,0px) + 4 * var(--u));background:#176e66}
+#app.exam .status{box-sizing:content-box;height:clamp(16px,1.3em,22px);min-height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:0;line-height:1;background:#176e66}
 #app .workspace{min-height:0;flex:1}
 #app.exam .rail{background:#098578}
 #app.exam .rail button.selected:not(#menuButton),#app.exam .rail button.selected .icon{background:transparent;box-shadow:none;color:#e0eeeb}
@@ -3404,7 +3404,7 @@ html.app-screen #app{position:absolute;top:0;bottom:auto;height:100%;min-height:
 <div id="deviceBattery" hidden role="status" aria-label="Akku"><b id="batteryPercent"></b><span class="battery-square"><i></i></span><span id="batteryTime"></span></div><div id="app"><div class="status"><span id="appTitle"></span><span id="timer"></span></div><div class="workspace"><nav class="rail"><button id="menuButton" aria-label="Menü">☰</button><button data-panel="algebra" class="selected"><span class="icon">▦</span>Algebra</button><button data-panel="tools"><span class="icon">◯△</span>Werkzeuge</button><button data-panel="table"><span class="icon">▥</span>Tabelle</button><button data-panel="sheet" aria-label="Tabellenkalkulation" aria-pressed="false"><span class="icon">▦</span>Tabellenkalkul<br>ation</button></nav><section class="algebra"><div id="algebraPanel"><div id="rows"></div><div class="entry"><button id="add" aria-label="Eingabe hinzufügen">+</button><div class="math-entry"><math-field id="input" math-virtual-keyboard-policy="manual" smart-fence="off" aria-label="Mathematische Eingabe"></math-field><span class="entry-hint" aria-hidden="true">Eingabe…</span></div></div><div id="error" class="error"></div></div><div id="otherPanel" class="panel hidden"></div><div class="brand">◌ &nbsp;GeoGebra Rechner Suite</div></section><section class="graph"><canvas id="graph"></canvas><button class="gear" id="settings" aria-label="Einstellungen">⚙</button><div class="zoom"><button id="zoomOut" aria-label="Verkleinern">−</button><button id="home" aria-label="Ansicht zurücksetzen">⌂</button><button id="zoomIn" aria-label="Vergrößern">+</button></div></section></div><section id="keyboard" class="keyboard"><div class="tabs"><button data-keytab="123" class="active">123</button><button data-keytab="fx">f(x)</button><button data-keytab="abc">ABC</button><button data-keytab="symbols">#&¬</button><button class="hide" id="commandKeys" aria-label="Befehle öffnen" aria-haspopup="dialog">•••</button></div><div id="keys" class="keys"></div></section></div><div id="overlay" class="hidden"></div><input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 'use strict';
-const $=id=>document.getElementById(id),app=$('app'),input=$('input'),canvas=$('graph'),ctx=canvas.getContext('2d');let expressions=[],points=[],exam=false,start=null,end=null,reportBlob=null,reportURL=null,scale=65,zoomFactor=1,panX=0,panY=0,grid=true,tool=null,lastAnswer=0,panel='algebra';const colors=['#6554c0','#d14f59','#198a78','#297ac0','#df9026'];
+const $=id=>document.getElementById(id),app=$('app'),input=$('input'),canvas=$('graph'),ctx=canvas.getContext('2d');let expressions=[],points=[],exam=false,start=null,end=null,scale=65,zoomFactor=1,panX=0,panY=0,grid=true,tool=null,lastAnswer=0,panel='algebra';const colors=['#6554c0','#d14f59','#198a78','#297ac0','#df9026'];
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(s){document.querySelector('.toast')?.remove();const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.append(e);setTimeout(()=>e.remove(),4500)}
 function close(){ $('overlay').onclick=null;$('overlay').className='hidden';$('overlay').innerHTML=''; }
@@ -3582,77 +3582,14 @@ function commandCatalog(){
  search.oninput=()=>render();render();
 }
 $('settings').onclick=settings;
-function menu(){input.blur();$('keyboard').classList.add('hidden');const o=$('overlay');o.className='shade drawer-shade';o.innerHTML='<aside class="drawer"><h2>GeoGebra Rechner Suite</h2></aside>';const list=exam?[['×','Alles löschen',clearAll],['⌕','Öffnen',openFile],['▣','Speichern',save],['◌','Rechner wechseln',switchCalc],['▤','Prüfungsprotokoll',()=>report(false)],['⌛','Prüfung beenden',confirmEnd]]:[['×','Alles löschen',clearAll],['⌕','Öffnen',openFile],['⇧','Teilen',shareWork],['▣','Bild exportieren',exportGraph],['⌛','Prüfungsmodus',prepare],['◌','Rechner wechseln',switchCalc],['⚙','Einstellungen',settings],['?','Hilfe & Feedback',help]];if(!exam&&reportBlob)list.push(['▤','Letztes Protokoll speichern',showExport]);list.forEach(([icon,label,fn])=>{const b=action('',()=>{close();fn()});b.innerHTML='<span>'+(menuIcon(label)||icon)+'</span>'+label;if(!exam&&label==='Rechner wechseln')b.classList.add('separated');o.firstChild.append(b)});o.onclick=e=>{if(e.target===o)close()}}
+function menu(){input.blur();$('keyboard').classList.add('hidden');const o=$('overlay');o.className='shade drawer-shade';o.innerHTML='<aside class="drawer"><h2>GeoGebra Rechner Suite</h2></aside>';const list=exam?[['×','Alles löschen',clearAll],['⌕','Öffnen',openFile],['▣','Speichern',save],['◌','Rechner wechseln',switchCalc],['▤','Prüfungsprotokoll',()=>report(false)],['⌛','Prüfung beenden',confirmEnd]]:[['×','Alles löschen',clearAll],['⌕','Öffnen',openFile],['⇧','Teilen',shareWork],['▣','Bild exportieren',exportGraph],['⌛','Prüfungsmodus',prepare],['◌','Rechner wechseln',switchCalc],['⚙','Einstellungen',settings],['?','Hilfe & Feedback',help]];list.forEach(([icon,label,fn])=>{const b=action('',()=>{close();fn()});b.innerHTML='<span>'+(menuIcon(label)||icon)+'</span>'+label;if(!exam&&label==='Rechner wechseln')b.classList.add('separated');o.firstChild.append(b)});o.onclick=e=>{if(e.target===o)close()}}
 $('menuButton').onclick=menu;function clearAll(){expressions=[];points=[];renderRows();draw()}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}function workBlob(){return new Blob([JSON.stringify({expressions:expressions.map(e=>e.text),points})],{type:'application/json'})}function save(){download(workBlob(),'rechnung.json')}function openFile(){$('file').click()}$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.expressions))throw Error();const next=d.expressions.map((text,i)=>({text,fn:compile(text),isFunction:/x/.test(text),color:colors[i%colors.length]}));expressions=next;points=Array.isArray(d.points)?d.points.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)):[];renderRows();draw()}catch{toast('Die Datei konnte nicht geöffnet werden.')}e.target.value=''};async function shareWork(){const f=new File([workBlob()],'rechnung.json',{type:'application/json'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')save()}}else save()}
 function prepare(){modal('<h2>Prüfungsmodus vorbereiten</h2><p>Aktiviere bitte den Flugmodus und deaktiviere deine Wi-Fi und Bluetooth Verbindung um weiterzumachen.</p><div class="actions"></div>','prepare');actions([['Abbrechen',close],['Weiter',restriction,true]])}function restriction(){modal('<h2>Prüfungsmodus starten?</h2><p>Der Timer zeichnet die Dauer auf. Andere iPad-Apps bleiben verfügbar. Es wird keine Gerätesperre aktiviert.</p><div class="actions"></div>','ios');actions([['Nein',close],['Ja',choose]])}function choose(){const labels=['GeoGebra Rechner Suite','Bayern Grafikrechner','CvTE goedgekeurde examenstand','Deutschland MMS Abitur','Deutschland WTR Abitur','Niedersachsen Abitur','Schulversuch CAS in Prüfungen','Vlaanderen'];modal('<h2>Prüfung starten</h2><p style="color:#888">Die Statusleiste zeigt Zeitangaben während der Prüfung.</p><div class="options">'+labels.map((s,i)=>'<label><input type="radio" name="examtype" value="'+s+'" '+(!i?'checked':'')+'>'+s+'</label>').join('')+'</div><div class="actions"></div>','choose');actions([['Abbrechen',close],['Starten',()=>{start=new Date();end=null;exam=true;app.classList.add('exam');syncExamChrome();close();tick();input.focus();toast('Prüfung gestartet.')},true]])}
 function confirmEnd(){modal('<p>Willst du den Prüfungsmodus wirklich beenden?</p><div class="actions"></div>','confirm');actions([['Abbrechen',close],['Beenden',()=>{end=new Date();report(true)},true]])}
-const time=d=>d.toLocaleTimeString('de-DE',{hour12:false});function report(finished){if(finished){input.blur();$('keyboard').classList.add('hidden')}modal('<header><small>GeoGebra Rechner Suite</small><h2>'+(finished?'Prüfungsmodus beendet':'Prüfungsprotokoll')+'</h2></header><main>'+(finished?'<h3>Zeige diesen Bildschirm deiner Lehrkraft</h3><div class="detail"><small>Dauer</small>'+duration()+'</div>':'')+'<div class="detail"><small>Datum der Prüfung</small>'+start.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})+'</div><div class="detail"><small>Beginn der Prüfung</small>'+time(start)+'</div>'+(finished?'<div class="detail"><small>Ende der Prüfung</small>'+time(end)+'</div>':'')+'<div class="actions"></div></main>',finished?'report':'report live-report');actions(finished?[['Beenden',()=>{exam=false;app.classList.remove('exam');syncExamChrome();close();tick();toast('Prüfung beendet.');input.focus()},true]]:[['OK',close,true]]);if(finished)requestAnimationFrame(()=>requestAnimationFrame(makeReportImage))}
-// Paint the visible app itself so the exported PNG follows the current viewport,
-// graph, keyboard and dialog rather than a second hard-coded mockup.
-let captureRevision=0;
-async function makeReportImage(){
-  await document.fonts.ready;
-  const revision=++captureRevision;
-  reportBlob=null;
-  const reportDialog=document.querySelector('.report');
-  const motion=[...$('overlay').getAnimations({subtree:true}),...$('keyboard').getAnimations()];
-  await Promise.allSettled(motion.map(a=>a.finished));
-  if(revision!==captureRevision||!reportDialog?.isConnected)return;
-  const c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2);
-  c.width=Math.round(innerWidth*d);c.height=Math.round(innerHeight*d);
-  const g=c.getContext('2d');g.scale(d,d);g.fillStyle='#fff';g.fillRect(0,0,innerWidth,innerHeight);
-  const transparent=color=>color==='transparent'||color==='rgba(0, 0, 0, 0)';
-  function rect(r,radius){g.beginPath();g.roundRect(r.x,r.y,r.width,r.height,Math.max(0,Math.min(radius,r.width/2,r.height/2)))}
-  async function paint(el){
-    if(el.nodeType===Node.TEXT_NODE){
-      if(!el.textContent.trim())return;
-      const parent=el.parentElement,st=getComputedStyle(parent),range=document.createRange();
-      g.fillStyle=st.color;g.font=st.font||`${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;g.textBaseline='alphabetic';
-      const metrics=g.measureText('Mg'),ascent=metrics.fontBoundingBoxAscent||parseFloat(st.fontSize)*.8,descent=metrics.fontBoundingBoxDescent||parseFloat(st.fontSize)*.2;
-      for(let i=0;i<el.length;i++){
-        range.setStart(el,i);range.setEnd(el,i+1);const r=range.getBoundingClientRect();
-        if(r.width&&r.height)g.fillText(el.textContent[i],r.x,r.y+(r.height-ascent-descent)/2+ascent);
-      }
-      return;
-    }
-    if(el.nodeType!==Node.ELEMENT_NODE)return;
-    const st=getComputedStyle(el),r=el.getBoundingClientRect();
-    if(st.display==='none'||st.visibility==='hidden'||!r.width||!r.height)return;
-    g.save();g.globalAlpha*=Number(st.opacity);
-    const radius=parseFloat(st.borderTopLeftRadius)||0;
-    if(!transparent(st.backgroundColor)){g.fillStyle=st.backgroundColor;rect(r,radius);g.fill()}
-    const bw=parseFloat(st.borderTopWidth)||0;
-    if(bw&&st.borderTopStyle!=='none'){
-      g.strokeStyle=st.borderTopColor;g.lineWidth=bw;
-      if(st.borderTopStyle==='dotted')g.setLineDash([1,2]);
-      rect({x:r.x+bw/2,y:r.y+bw/2,width:r.width-bw,height:r.height-bw},radius);g.stroke();g.setLineDash([]);
-    }else{
-      for(const [side,x1,y1,x2,y2] of [['Bottom',r.left,r.bottom,r.right,r.bottom],['Right',r.right,r.top,r.right,r.bottom]]){
-        const n=parseFloat(st['border'+side+'Width']);if(n&&st['border'+side+'Style']!=='none'){g.strokeStyle=st['border'+side+'Color'];g.lineWidth=n;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
-      }
-    }
-    if(st.overflow==='hidden'||st.overflow==='auto'){rect(r,radius);g.clip()}
-    if(el.tagName==='CANVAS'){g.drawImage(el,r.x,r.y,r.width,r.height)}
-    else if(el.tagName.toLowerCase()==='svg'){
-      const copy=el.cloneNode(true);copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width',r.width);copy.setAttribute('height',r.height);copy.style.color=st.color;
-      const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
-      await new Promise(resolve=>{const img=new Image();img.onload=()=>{g.drawImage(img,r.x,r.y,r.width,r.height);URL.revokeObjectURL(url);resolve()};img.onerror=()=>{URL.revokeObjectURL(url);resolve()};img.src=url});
-    }else if(el.tagName==='INPUT'){
-      g.font=st.font;g.fillStyle=el.value?st.color:'#8b8b89';g.textBaseline='middle';g.fillText(el.value||el.placeholder||'',r.x+parseFloat(st.paddingLeft),r.y+r.height/2);
-    }else{for(const child of (el.shadowRoot||el).childNodes)await paint(child)}
-    g.restore();
-  }
-  try{
-    await paint(app);await paint($('overlay'));
-    const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
-    if(revision!==captureRevision||!blob)return;
-    if(reportURL)URL.revokeObjectURL(reportURL);reportBlob=blob;reportURL=URL.createObjectURL(blob);
-  }catch{toast('Bild konnte nicht erstellt werden. Bitte erneut versuchen.')}
-}
-
-function exportGraph(){canvas.toBlob(b=>showImage(b,false),'image/png')}function showExport(){if(window.webkit?.messageHandlers.native){if(!reportBlob){toast('Bild wird vorbereitet. Bitte nochmals tippen.');return}const reader=new FileReader();reader.onload=()=>window.webkit.messageHandlers.native.postMessage({action:'saveImage',data:reader.result.split(',')[1]});reader.readAsDataURL(reportBlob);return}if(!reportBlob){toast('Bild wird vorbereitet. Bitte nochmals tippen.');return}showImage(reportBlob,true)}function showImage(blob,isReport){const url=URL.createObjectURL(blob);modal('<h2>Bild speichern</h2><img class="preview-image" alt="Exportiertes Bild" src="'+url+'"><p class="note">Auf dem iPad: „Teilen“ antippen und, falls angeboten, „Bild sichern“ wählen. Alternativ das Bild lange drücken. „PNG herunterladen“ speichert die Datei zunächst in Dateien.</p><div class="actions"></div>');actions([['Zurück',()=>{URL.revokeObjectURL(url);isReport?report(true):close()}],['PNG herunterladen',()=>download(blob,isReport?'pruefungsbild.png':'graph.png')],['Teilen',async()=>{const file=new File([blob],isReport?'pruefungsbild.png':'graph.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast('Teilen nicht verfügbar. Nutze den Download.')}}else toast('Nutze PNG herunterladen oder drücke lange auf das Bild.')},true]])}
-function help(){modal('<h2>Hilfe</h2><p>Beispiele: <b>x^2</b>, <b>2x+1</b>, <b>sin(x)</b>, <b>sqrt(9)</b>. Mit Enter übernehmen. Grafik ziehen und mit +/− zoomen. Winkel werden im Bogenmaß berechnet.</p><p>Der Prüfungsablauf liegt im Menü ☰. Beim Beenden wird ein PNG-Bild vorbereitet, das du über „Bild speichern“ exportieren kannst.</p><div class="actions"></div>');actions([['Los geht’s',close,true]])}
+const time=d=>d.toLocaleTimeString('de-DE',{hour12:false});function report(finished){if(finished){input.blur();$('keyboard').classList.add('hidden')}modal('<header><small>GeoGebra Rechner Suite</small><h2>'+(finished?'Prüfungsmodus OK':'Prüfungsprotokoll')+'</h2></header><main>'+(finished?'<h3>Zeige diesen Bildschirm deiner Lehrkraft</h3><div class="detail"><small>Dauer</small>'+duration()+'</div>':'')+'<div class="detail"><small>Datum der Prüfung</small>'+start.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})+'</div><div class="detail"><small>Beginn der Prüfung</small>'+time(start)+'</div>'+(finished?'<div class="detail"><small>Ende der Prüfung</small>'+time(end)+'</div>':'')+'<div class="actions"></div></main>',finished?'report':'report live-report');actions(finished?[['Beenden',()=>{exam=false;app.classList.remove('exam');syncExamChrome();close();tick();toast('Prüfung beendet.');input.focus()},true]]:[['OK',close,true]]);}
+function exportGraph(){canvas.toBlob(b=>showImage(b),'image/png')}function showImage(blob){const url=URL.createObjectURL(blob);modal('<h2>Bild speichern</h2><img class="preview-image" alt="Exportiertes Bild" src="'+url+'"><p class="note">Auf dem iPad: „Teilen“ antippen und, falls angeboten, „Bild sichern“ wählen. Alternativ das Bild lange drücken. „PNG herunterladen“ speichert die Datei zunächst in Dateien.</p><div class="actions"></div>');actions([['Zurück',()=>{URL.revokeObjectURL(url);close()}],['PNG herunterladen',()=>download(blob,'graph.png')],['Teilen',async()=>{const file=new File([blob],'graph.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast('Teilen nicht verfügbar. Nutze den Download.')}}else toast('Nutze PNG herunterladen oder drücke lange auf das Bild.')},true]])}
+function help(){modal('<h2>Hilfe</h2><p>Beispiele: <b>x^2</b>, <b>2x+1</b>, <b>sin(x)</b>, <b>sqrt(9)</b>. Mit Enter übernehmen. Grafik ziehen und mit +/− zoomen. Winkel werden im Bogenmaß berechnet.</p><p>Der Prüfungsablauf liegt im Menü ☰.</p><div class="actions"></div>');actions([['Los geht’s',close,true]])}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});applyIcons();
 const entryHint=document.querySelector('.entry-hint');
 function syncEntryHint(){entryHint.hidden=Boolean(input.value)}
