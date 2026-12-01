@@ -3400,7 +3400,7 @@ html.app-screen #app{position:absolute;top:0;bottom:auto;height:100%;min-height:
 #rows .row-menu{align-self:start;min-width:32px;min-height:32px;color:#74737c;letter-spacing:1px;padding:2px;background:transparent}
 #rows .row:has(.entry){display:block;padding:0}
 @media(max-width:650px){#rows .row{column-gap:5px;padding-inline:4px}#rows .row-menu{min-width:24px}}
-</style></head><body><script>MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;</script>
+</style><style>.general-chat{padding:10px 12px;border-bottom:1px solid #dedde4;background:#faf9fd}.general-chat summary{cursor:pointer;color:#5848aa;font-weight:600}.general-chat button{padding:8px;color:#5645a8}.general-chat textarea{width:100%;font:inherit;box-sizing:border-box}.general-chat #chatLog{overflow:auto;max-height:34vh;white-space:pre-wrap;overflow-wrap:anywhere}.exam .general-chat{display:none}</style></head><body><script>MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;</script>
 <div id="deviceBattery" hidden role="status" aria-label="Akku"><b id="batteryPercent"></b><span class="battery-square"><i></i></span><span id="batteryTime"></span></div><div id="app"><div class="status"><span id="appTitle"></span><span id="timer"></span></div><div class="workspace"><nav class="rail"><button id="menuButton" aria-label="Menü">☰</button><button data-panel="algebra" class="selected"><span class="icon">▦</span>Algebra</button><button data-panel="tools"><span class="icon">◯△</span>Werkzeuge</button><button data-panel="table"><span class="icon">▥</span>Tabelle</button><button data-panel="sheet" aria-label="Tabellenkalkulation" aria-pressed="false"><span class="icon">▦</span>Tabellenkalkul<br>ation</button></nav><section class="algebra"><div id="algebraPanel"><div id="rows"></div><div class="entry"><button id="add" aria-label="Eingabe hinzufügen">+</button><div class="math-entry"><math-field id="input" math-virtual-keyboard-policy="manual" smart-fence="off" aria-label="Mathematische Eingabe"></math-field><span class="entry-hint" aria-hidden="true">Eingabe…</span></div></div><div id="error" class="error"></div></div><div id="otherPanel" class="panel hidden"></div><div class="brand">◌ &nbsp;GeoGebra Rechner Suite</div></section><section class="graph"><canvas id="graph"></canvas><button class="gear" id="settings" aria-label="Einstellungen">⚙</button><div class="zoom"><button id="zoomOut" aria-label="Verkleinern">−</button><button id="home" aria-label="Ansicht zurücksetzen">⌂</button><button id="zoomIn" aria-label="Vergrößern">+</button></div></section></div><section id="keyboard" class="keyboard"><div class="tabs"><button data-keytab="123" class="active">123</button><button data-keytab="fx">f(x)</button><button data-keytab="abc">ABC</button><button data-keytab="symbols">#&¬</button><button class="hide" id="commandKeys" aria-label="Befehle öffnen" aria-haspopup="dialog">•••</button></div><div id="keys" class="keys"></div></section></div><div id="overlay" class="hidden"></div><input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 'use strict';
@@ -3678,6 +3678,40 @@ window.addEventListener('pageshow',refreshNativeBattery);
 
 function syncExamChrome(){document.querySelector('meta[name=theme-color]').content=exam?'#176e66':'#f7f7f7';refreshNativeBattery();document.documentElement.classList.toggle('exam-active',exam);window.webkit?.messageHandlers.native.postMessage({action:'examState',active:exam});requestAnimationFrame(resize)}
 const cells = new Map();
+const generalChat=document.createElement('details');
+generalChat.className='general-chat';
+generalChat.innerHTML='<summary>KI-Chat</summary><section><p>Allgemeine Fragen an Qwen. Beim Senden gehen deine Frage und die letzten Chatnachrichten an Hugging Face und den Modellanbieter. Das kostenlose Guthaben ist begrenzt.</p><label>Hugging-Face-Token <input type="password" autocomplete="off" spellcheck="false" placeholder="hf_…"></label> <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">Token erstellen</a><p id="chatStatus" role="status"></p><div id="chatLog" role="log" aria-label="Unterhaltung"></div><form><textarea maxlength="3000" rows="2" placeholder="Stell eine Frage …" aria-label="Frage"></textarea><button type="submit">Senden</button></form></section>';
+const chatKey=generalChat.querySelector('input'),chatStatus=generalChat.querySelector('#chatStatus'),chatForm=generalChat.querySelector('form'),chatSend=chatForm.querySelector('button'),chatInput=chatForm.querySelector('textarea');
+let chatHistory=[];
+function addMessage(role,text){
+ const message=document.createElement('p'),label=document.createElement('strong');
+ label.textContent=role==='user'?'Du':'KI';message.append(label,document.createElement('br'),text);
+ const log=generalChat.querySelector('#chatLog');log.append(message);log.scrollTop=log.scrollHeight;
+}
+chatForm.onsubmit=async event=>{
+ event.preventDefault();
+ const question=chatInput.value.trim();if(exam||!question||chatSend.disabled)return;
+ if(!chatKey.value.trim()){chatStatus.textContent='Gib deinen Token mit der Berechtigung Inference Providers ein.';chatKey.focus();return}
+ chatSend.disabled=true;chatInput.readOnly=true;chatStatus.textContent='Antwort wird erstellt …';
+ const turn={role:'user',content:question};
+ try{
+  const response=await fetch('https://router.huggingface.co/v1/chat/completions',{
+   method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+   headers:{Authorization:'Bearer '+chatKey.value.trim(),'Content-Type':'application/json'},
+   body:JSON.stringify({model:'Qwen/Qwen3-32B',messages:[{role:'system',content:'You are a helpful general-purpose assistant for a teenage student. Answer in the language of the question. Be clear about uncertainty.'},...chatHistory.slice(-4),turn],max_tokens:512})});
+  if(!response.ok){
+   const messages={401:'Der Token ist ungültig.',403:'Prüfe die Berechtigung Inference Providers.',402:'Dein verfügbares Guthaben ist aufgebraucht.',429:'Das Anfragelimit ist erreicht. Versuche es später erneut.'};
+   throw Error(messages[response.status]||'Der Anbieter kann gerade nicht antworten.');
+  }
+  const result=await response.json();
+  const reply=result.choices[0].message.content;
+  if(!reply)throw Error('Leere Antwort.');
+  chatHistory.push(turn,{role:'assistant',content:reply});addMessage('user',question);addMessage('assistant',reply);
+  chatInput.value='';chatStatus.textContent='Bereit für deine nächste Frage.';
+ }catch(error){chatStatus.textContent=error instanceof TypeError?'Verbindung fehlgeschlagen. Prüfe deine Internetverbindung.':error.message}
+ finally{chatInput.readOnly=false;chatSend.disabled=false}
+};
+
 function renderSheet(){
  const table=document.createElement('table');
  table.className='values-table';
@@ -3694,7 +3728,7 @@ function renderSheet(){
    field.onblur=()=>field.value=result();row.insertCell().append(field);
   }
  }
- $('otherPanel').replaceChildren(table);
+ $('otherPanel').replaceChildren(...(exam?[table]:[generalChat,table]));
 }
 function derivative(source){
  const terms=source.replace(/\s+/g,'').match(/[+-]?[^+-]+/g)||[];
