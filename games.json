@@ -157,8 +157,8 @@
   },
   {
     "name": "Test Rechner",
-    "type": "html",
-    "path": "games/Rechner.html",
+    "type": "",
+    "path": "games/.html",
     "thumbnail": "default-thumbnail.jpg"
   }
 ]
