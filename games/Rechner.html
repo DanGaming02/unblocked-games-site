@@ -3400,7 +3400,15 @@ html.app-screen #app{position:absolute;top:0;bottom:auto;height:100%;min-height:
 #rows .row-menu{align-self:start;min-width:32px;min-height:32px;color:#74737c;letter-spacing:1px;padding:2px;background:transparent}
 #rows .row:has(.entry){display:block;padding:0}
 @media(max-width:650px){#rows .row{column-gap:5px;padding-inline:4px}#rows .row-menu{min-width:24px}}
-</style><style>.general-chat{padding:10px 12px;border-bottom:1px solid #dedde4;background:#faf9fd}.general-chat summary{cursor:pointer;color:#5848aa;font-weight:600}.general-chat button{padding:8px;color:#5645a8}.general-chat textarea{width:100%;font:inherit;box-sizing:border-box}.general-chat #chatLog{overflow:auto;max-height:34vh;white-space:pre-wrap;overflow-wrap:anywhere}.exam .general-chat{display:none}</style><style>.chat-launch{padding:16px;line-height:1.45}.chat-launch h2{margin:0}.chat-launch a{display:inline-block;padding:10px 16px;border-radius:20px;background:#6554c0;color:white;text-decoration:none}.rail button:disabled{opacity:.45}</style><style>.inline-chat{display:grid;gap:12px;padding:12px;color:#292633}.inline-chat h2,.inline-chat p{margin:0}.inline-chat input,.inline-chat textarea{display:block;width:100%;box-sizing:border-box;font:inherit;border:1px solid #ccc9d4;border-radius:8px;padding:8px}.inline-chat textarea{min-height:4em}.inline-chat form button{background:#6554c0;color:white;border-radius:18px;padding:8px 16px;margin-top:8px}.inline-chat [role=log]{max-height:44dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.inline-chat [role=log] p{padding:9px 0}.inline-chat small{color:#56525e}</style></head><body><script>MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;</script>
+</style><style>.general-chat{padding:10px 12px;border-bottom:1px solid #dedde4;background:#faf9fd}.general-chat summary{cursor:pointer;color:#5848aa;font-weight:600}.general-chat button{padding:8px;color:#5645a8}.general-chat textarea{width:100%;font:inherit;box-sizing:border-box}.general-chat #chatLog{overflow:auto;max-height:34vh;white-space:pre-wrap;overflow-wrap:anywhere}.exam .general-chat{display:none}</style><style>.chat-launch{padding:16px;line-height:1.45}.chat-launch h2{margin:0}.chat-launch a{display:inline-block;padding:10px 16px;border-radius:20px;background:#6554c0;color:white;text-decoration:none}.rail button:disabled{opacity:.45}</style><style>.inline-chat{display:grid;gap:12px;padding:12px;color:#292633}.inline-chat h2,.inline-chat p{margin:0}.inline-chat input,.inline-chat textarea{display:block;width:100%;box-sizing:border-box;font:inherit;border:1px solid #ccc9d4;border-radius:8px;padding:8px}.inline-chat textarea{min-height:4em}.inline-chat form button{background:#6554c0;color:white;border-radius:18px;padding:8px 16px;margin-top:8px}.inline-chat [role=log]{max-height:44dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.inline-chat [role=log] p{padding:9px 0}.inline-chat small{color:#56525e}</style><style>
+#otherPanel.chat{padding:0;min-width:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.inline-chat{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;overflow:auto;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+.inline-chat [role=log]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.inline-chat form,.inline-chat textarea{min-width:0}
+.inline-chat textarea{font-size:max(16px,1em);resize:vertical}
+.inline-chat button{min-height:44px;min-width:44px}
+@media (max-width:900px){.workspace:has(#otherPanel.chat) .algebra{width:min(65vw,410px)}}
+</style></head><body><script>MathfieldElement.fontsDirectory=null;MathfieldElement.soundsDirectory=null;</script>
 <div id="deviceBattery" hidden role="status" aria-label="Akku"><b id="batteryPercent"></b><span class="battery-square"><i></i></span><span id="batteryTime"></span></div><div id="app"><div class="status"><span id="appTitle"></span><span id="timer"></span></div><div class="workspace"><nav class="rail"><button id="menuButton" aria-label="Menü">☰</button><button data-panel="algebra" class="selected"><span class="icon">▦</span>Algebra</button><button data-panel="tools"><span class="icon">◯△</span>Werkzeuge</button><button data-panel="table"><span class="icon">▥</span>Tabelle</button><button data-panel="chat" aria-label="Tabellenkalkulation"><span class="icon">▦</span>Tabellenkalkul<br>ation</button></nav><section class="algebra"><div id="algebraPanel"><div id="rows"></div><div class="entry"><button id="add" aria-label="Eingabe hinzufügen">+</button><div class="math-entry"><math-field id="input" math-virtual-keyboard-policy="manual" smart-fence="off" aria-label="Mathematische Eingabe"></math-field><span class="entry-hint" aria-hidden="true">Eingabe…</span></div></div><div id="error" class="error"></div></div><div id="otherPanel" class="panel hidden"></div><div class="brand">◌ &nbsp;GeoGebra Rechner Suite</div></section><section class="graph"><canvas id="graph"></canvas><button class="gear" id="settings" aria-label="Einstellungen">⚙</button><div class="zoom"><button id="zoomOut" aria-label="Verkleinern">−</button><button id="home" aria-label="Ansicht zurücksetzen">⌂</button><button id="zoomIn" aria-label="Vergrößern">+</button></div></section></div><section id="keyboard" class="keyboard"><div class="tabs"><button data-keytab="123" class="active">123</button><button data-keytab="fx">f(x)</button><button data-keytab="abc">ABC</button><button data-keytab="symbols">#&¬</button><button class="hide" id="commandKeys" aria-label="Befehle öffnen" aria-haspopup="dialog">•••</button></div><div id="keys" class="keys"></div></section></div><div id="overlay" class="hidden"></div><input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 'use strict';
@@ -3683,19 +3691,31 @@ conversation.innerHTML='<h2>KI-Chat</h2><p>Beim ersten Senden wird das lokale Sp
 const chatHistory=[];
 const chatForm=conversation.querySelector('form'),draftField=chatForm.querySelector('textarea'),sendButton=chatForm.querySelector('button'),chatLog=conversation.querySelector('[role=log]'),chatStatus=conversation.querySelector('[role=status]');
 let localChatModel;
+function fitChatToViewport(){
+ if(panel!=='chat'||!conversation.isConnected)return;
+ const viewport=window.visualViewport;
+ const bottom=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
+ const top=$('otherPanel').getBoundingClientRect().top;
+ conversation.style.maxHeight=Math.max(100,Math.floor(bottom-top-8))+'px';
+}
+window.visualViewport?.addEventListener('resize',fitChatToViewport);
+window.visualViewport?.addEventListener('scroll',fitChatToViewport);
+window.addEventListener('resize',fitChatToViewport);
 function renderChat(){
  $('otherPanel').replaceChildren(conversation);
- draftField.focus();
+ fitChatToViewport();draftField.focus({preventScroll:true});
 }
 async function loadLocalChat(){
  if(localChatModel)return localChatModel;
+ if(!window.WebAssembly||!window.Worker)throw Error('Für den lokalen Chat benötigt der Browser WebAssembly und Web Workers.');
+ if(!window.isSecureContext||!navigator.storage?.getDirectory)throw Error('Öffne die Web-App über HTTPS in Safari. Der lokale Chat benötigt den Browserspeicher.');
  chatStatus.textContent='Sprachmodell wird geladen …';
  const {Wllama}=await import('https://cdn.jsdelivr.net/npm/@wllama/wllama@2.3.7/+esm');
  const base='https://cdn.jsdelivr.net/npm/@wllama/wllama@2.3.7/src/';
  const engine=new Wllama({'single-thread/wllama.wasm':base+'single-thread/wllama.wasm','multi-thread/wllama.wasm':base+'multi-thread/wllama.wasm'});
  try{
   await engine.loadModelFromUrl('https://modelscope.cn/models/second-state/Qwen2.5-0.5B-Instruct-GGUF/resolve/master/Qwen2.5-0.5B-Instruct-Q4_0.gguf',{
-   n_threads:1,n_ctx:2048,progressCallback:({loaded,total})=>{if(total>0)chatStatus.textContent='Sprachmodell laden: '+Math.round(100*loaded/total)+' %'}
+   n_threads:1,n_ctx:1536,n_batch:64,progressCallback:({loaded,total})=>{if(total>0)chatStatus.textContent='Sprachmodell laden: '+Math.round(100*loaded/total)+' %'}
   });
  }catch(error){try{await engine.exit()}catch{}throw error}
  localChatModel=engine;return engine;
@@ -3715,7 +3735,7 @@ chatForm.onsubmit=async event=>{
   if(exam)return;
   chatStatus.textContent='Antwort wird erstellt …';
   const recent=[];
-  let budget=1800-question.length;
+  let budget=1200-question.length;
   for(const previous of chatHistory.slice().reverse()){
    if(previous.content.length>budget)break;
    recent.unshift(previous);budget-=previous.content.length;
