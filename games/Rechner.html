@@ -3687,7 +3687,7 @@ window.addEventListener('pageshow',refreshNativeBattery);
 function syncExamChrome(){document.querySelector('[data-panel=chat]').disabled=exam;if(exam&&panel==='chat')showPanel('algebra');document.querySelector('meta[name=theme-color]').content=exam?'#176e66':'#f7f7f7';refreshNativeBattery();document.documentElement.classList.toggle('exam-active',exam);window.webkit?.messageHandlers.native.postMessage({action:'examState',active:exam});requestAnimationFrame(resize)}
 const conversation=document.createElement('section');
 conversation.className='inline-chat';
-conversation.innerHTML='<h2>KI-Chat</h2><p>Beim ersten Senden wird das lokale Sprachmodell automatisch geladen (ca. 352 MB).</p><div role="log" aria-label="Chatverlauf"></div><form><textarea required maxlength="1200" aria-label="Nachricht" placeholder="Stell eine Frage …"></textarea><button>Senden</button></form><p role="status"></p>';
+conversation.innerHTML='<h2>KI-Chat</h2><p>Beim ersten Senden wird die lokale Text-KI automatisch geladen (ca. 935 MB).</p><div role="log" aria-label="Chatverlauf"></div><form><textarea required maxlength="1200" aria-label="Nachricht" placeholder="Stell eine Frage …"></textarea><button>Senden</button></form><p role="status"></p>';
 const chatHistory=[];
 const chatForm=conversation.querySelector('form'),draftField=chatForm.querySelector('textarea'),sendButton=chatForm.querySelector('button'),chatLog=conversation.querySelector('[role=log]'),chatStatus=conversation.querySelector('[role=status]');
 let localChatModel;
@@ -3705,11 +3705,49 @@ function renderChat(){
  $('otherPanel').replaceChildren(conversation);
  fitChatToViewport();draftField.focus({preventScroll:true});
 }
+async function getTextModel(){
+ const size=934955008;
+ const url='https://modelscope.cn/models/second-state/Qwen2.5-1.5B-Instruct-GGUF/resolve/master/Qwen2.5-1.5B-Instruct-Q4_0.gguf';
+ const cache=await caches.open('qwen-text-1.5b-v1');
+ const parts=[];
+ const chunk=8*1024*1024;
+ async function readBlock(start){
+  const end=Math.min(start+chunk,size)-1;
+  const length=end-start+1;
+  const key=url+'?block='+start;
+  const cached=await cache.match(key);
+  let part=cached?await cached.blob():null;
+  if(part?.size!==length){
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),90000);
+   try{
+    chatStatus.textContent='Text-KI laden: '+Math.floor(start/1000000)+' von 935 MB';
+    const response=await fetch(url+'?block='+start,{headers:{Range:'bytes='+start+'-'+end},signal:controller.signal});
+    if(response.status!==206){controller.abort();throw Error('Der Downloadserver hat den Teilabruf nicht akzeptiert (HTTP '+response.status+').')}
+    const bytes=await response.blob();
+    if(bytes.size!==length)throw Error('Unvollständiger Downloadblock.');
+    if(start===0&&await bytes.slice(0,4).text()!=='GGUF')throw Error('Die heruntergeladene Datei ist kein KI-Modell.');
+    await cache.put(key,new Response(bytes));
+    part=bytes;
+   }catch(error){throw Error('Download bei '+Math.floor(start/1000000)+' MB unterbrochen. Erneut senden setzt ihn fort. '+(error.name==='AbortError'?'Zeitüberschreitung.':error.message))}
+   finally{clearTimeout(timeout)}
+  }
+  return part;
+ }
+ for(let start=0;start<size;start+=2*chunk){
+  const pair=[readBlock(start)];
+  if(start+chunk<size)pair.push(readBlock(start+chunk));
+  const results=await Promise.allSettled(pair);
+  for(const r of results){if(r.status==='rejected')throw r.reason;parts.push(r.value)}
+ }
+ return new Blob(parts);
+}
+
 async function loadLocalChat(){
  if(localChatModel)return localChatModel;
  if(!window.WebAssembly||!window.Worker)throw Error('Für den lokalen Chat benötigt der Browser WebAssembly und Web Workers.');
- if(!window.isSecureContext||!navigator.storage?.getDirectory)throw Error('Öffne die Web-App über HTTPS in Safari. Der lokale Chat benötigt den Browserspeicher.');
- chatStatus.textContent='Sprachmodell wird geladen …';
+ if(!window.isSecureContext||!window.caches)throw Error('Öffne die Web-App über HTTPS in Safari. Der lokale Chat benötigt den Browserspeicher.');
+ chatStatus.textContent='Text-KI wird vorbereitet …';
  const embeddedURL=(id,type)=>URL.createObjectURL(new Blob([Uint8Array.from(atob(document.getElementById(id).textContent.trim()),c=>c.charCodeAt(0))],{type}));
  const moduleURL=embeddedURL('chat-runtime','text/javascript');
  let Wllama;
@@ -3717,15 +3755,25 @@ async function loadLocalChat(){
  const wasmURL=embeddedURL('chat-wasm','application/wasm');
  const engine=new Wllama({'single-thread/wllama.wasm':wasmURL});
  try{
-  await engine.loadModelFromUrl('https://modelscope.cn/models/second-state/Qwen2.5-0.5B-Instruct-GGUF/resolve/master/Qwen2.5-0.5B-Instruct-Q4_0.gguf',{
-   n_threads:1,n_ctx:1536,n_batch:64,progressCallback:({loaded,total})=>{if(total>0)chatStatus.textContent='Sprachmodell laden: '+Math.round(100*loaded/total)+' %'}
-  });
- }catch(error){try{await engine.exit()}catch{}throw Error('Modell konnte nicht geladen oder gestartet werden: '+(error?.message||String(error)))}finally{URL.revokeObjectURL(wasmURL)}
+  const model=await getTextModel();
+  chatStatus.textContent='Download vollständig. Text-KI wird auf dem iPad gestartet …';
+  let timer;
+  try{
+   await Promise.race([engine.loadModel([model],{n_threads:1,n_ctx:1536,n_batch:64}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Start dauert zu lange. Bitte Safari neu öffnen und erneut senden.')),120000)})]);
+  }finally{clearTimeout(timer)}
+ }catch(error){engine.exit().catch(()=>{});throw Error('Modell konnte nicht geladen oder gestartet werden: '+(error?.message||String(error)))}finally{URL.revokeObjectURL(wasmURL)}
  localChatModel=engine;return engine;
 }
 function appendMessage(role,content){
  const block=document.createElement('p'),label=document.createElement('strong');
- label.textContent=role==='user'?'Du':'KI';block.append(label,document.createElement('br'),content);chatLog.append(block);block.scrollIntoView({block:'nearest'});
+ label.textContent=role==='user'?'Du':'KI';block.append(label,document.createElement('br'),content);chatLog.append(block);block.scrollIntoView({block:'nearest'});return block;
+}
+function directArithmetic(question){
+ let expression=question.trim().toLowerCase().replace(/^(?:was (?:ist|ergibt)|wie viel (?:ist|sind)|berechne|rechne|what is)\s+/,'').replace(/[?=]\s*$/,'').replace(/(\d),(?=\d)/g,'$1.');
+ const operators={plus:'+',minus:'-',mal:'*','geteilt durch':'/'};
+ expression=expression.replace(/\b(plus|minus|mal|geteilt durch)\b/g,word=>operators[word]);
+ if(!/^[\d\s.()+*/^×÷−-]+$/.test(expression)||!/[+*/^×÷−-]/.test(expression))return null;
+ try{const value=compile(expression)(0);return Number.isFinite(value)?expression+' = '+Number(value.toPrecision(14)).toLocaleString('de-DE',{maximumSignificantDigits:14}):null}catch{return null}
 }
 chatForm.onsubmit=async event=>{
  event.preventDefault();
@@ -3733,7 +3781,14 @@ chatForm.onsubmit=async event=>{
  if(exam||sendButton.disabled||!question)return;
  sendButton.disabled=true;draftField.readOnly=true;chatStatus.textContent='Antwort wird erstellt …';
  const turn={role:'user',content:question};
+ let userRow,answerRow;
  try{
+  const quick=directArithmetic(question);
+  if(quick!==null){
+   appendMessage('user',question);appendMessage('assistant',quick);
+   chatHistory.push(turn,{role:'assistant',content:quick});
+   draftField.value='';chatStatus.textContent='';return;
+  }
   const engine=await loadLocalChat();
   if(exam)return;
   chatStatus.textContent='Antwort wird erstellt …';
@@ -3743,13 +3798,16 @@ chatForm.onsubmit=async event=>{
    if(previous.content.length>budget)break;
    recent.unshift(previous);budget-=previous.content.length;
   }
-  const prompt=[{role:'system',content:'Answer clearly in the language of the question.'},...recent,turn].map(m=>'<|im_start|>'+m.role+'\n'+m.content.replace(/<\|im_(start|end)\|>/g,'')+'<|im_end|>\n').join('')+'<|im_start|>assistant\n';
-  const raw=await engine.createCompletion(prompt,{nPredict:256,sampling:{temp:0.65},stopTokens:[151643,151645]});
+  const prompt=[{role:'system',content:'Antworte standardmäßig auf Deutsch. Wenn die Frage Englisch ist, antworte auf Englisch. Beantworte die konkrete Frage knapp und verständlich. Bei Unsicherheit sage das offen.'},...recent,turn].map(m=>'<|im_start|>'+m.role+'\n'+m.content.replace(/<\|im_(start|end)\|>/g,'')+'<|im_end|>\n').join('')+'<|im_start|>assistant\n';
+  userRow=appendMessage('user',question);answerRow=appendMessage('assistant','');
+  const output=document.createTextNode('');answerRow.append(output);
+  const raw=await engine.createCompletion(prompt,{nPredict:256,useCache:true,sampling:{temp:0.4},stopTokens:[151643,151645],onNewToken:(_id,_piece,text)=>{output.data=text;chatStatus.textContent='';chatLog.scrollTop=chatLog.scrollHeight}});
+
   const reply=raw.split('<|im_end|>')[0].trim();
   if(typeof reply!=='string'||!reply.trim())throw Error('Keine Antwort erhalten. Bitte erneut versuchen.');
-  chatHistory.push(turn,{role:'assistant',content:reply});appendMessage('user',question);appendMessage('assistant',reply);
+  chatHistory.push(turn,{role:'assistant',content:reply});output.data=reply;
   draftField.value='';chatStatus.textContent='';
- }catch(error){chatStatus.textContent=error instanceof TypeError?'Verbindung fehlgeschlagen. Prüfe deine Internetverbindung.':(error?.message||'Keine Antwort. Prüfe Internetverbindung und freien Gerätespeicher.')}
+ }catch(error){userRow?.remove();answerRow?.remove();chatStatus.textContent=error instanceof TypeError?'Verbindung fehlgeschlagen. Prüfe deine Internetverbindung.':(error?.message||'Keine Antwort. Prüfe Internetverbindung und freien Gerätespeicher.')}
  finally{sendButton.disabled=false;draftField.readOnly=false}
 };
 function derivative(source){
