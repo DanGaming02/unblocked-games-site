@@ -156,9 +156,9 @@
     "thumbnail": "default-thumbnail.jpg"
   },
   {
-    "name": "Test Rechner",
-    "type": "",
-    "path": "games/.html",
+    "name": "Floppy Burd",
+    "type": "html",
+    "path": "games/Floppy.html",
     "thumbnail": "default-thumbnail.jpg"
   }
 ]
