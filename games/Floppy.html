@@ -173,7 +173,9 @@
         #sprite-preview {display:block;width:100%;height:auto;max-height:none;object-fit:contain;touch-action:none;image-rendering:pixelated;background:#576579;cursor:crosshair;border:2px solid #a68a52;}
         #sprite-file,#sprite-part {max-width:100%;font:inherit;color:#fff3b0;background:#191e31;padding:8px;}
         #sprite-slots {font-size:9px;overflow-wrap:anywhere;}
-    </style>
+    
+#adventure-controls[hidden]{display:none!important} #adventure-controls{position:fixed;z-index:28;bottom:max(55px,env(safe-area-inset-bottom));right:12px;display:grid;grid-template-columns:repeat(3,43px);gap:4px;touch-action:none} #adventure-controls button{width:43px;height:40px;padding:4px;justify-content:center;touch-action:none;opacity:.88} #adventure-controls [data-move=up]{grid-column:2} #adventure-controls [data-move=left]{grid-column:1} #adventure-controls [data-move=down]{grid-column:2} #adventure-controls [data-move=right]{grid-column:3} .skin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.skin-card{background:#191e31;border:2px solid #5b6277;padding:8px;text-align:center}.skin-card button{width:100%;margin-top:5px}.skin-card svg{display:block;width:70px;height:48px;margin:0 auto 5px;image-rendering:pixelated}.skin-card.equipped{border-color:#79d685}
+</style>
 </head>
 <body>
     <canvas id="gameCanvas"></canvas>
@@ -194,10 +196,10 @@
     </div>
 
     <div id="club-controls" aria-label="Game menu">
-        <button id="questBtn" class="retro-btn" type="button">QUESTS 0/3</button>
+        <button id="shopBtn" class="retro-btn" type="button">SHOP</button><button id="questBtn" class="retro-btn" type="button">QUESTS 0/3</button>
         <button id="difficultyBtn" class="retro-btn" type="button">NORMAL</button><button id="pauseBtn" class="retro-btn" type="button">II</button><button id="circuitBtn" class="retro-btn" type="button" hidden>CIRCUIT</button>
     </div>
-    <div id="club-overlay" hidden>
+    <div id="adventure-controls" hidden aria-label="Adventure movement"><button class="retro-btn" data-move="up" aria-label="Up">↑</button><button class="retro-btn" data-move="left" aria-label="Left">←</button><button class="retro-btn" data-move="down" aria-label="Down">↓</button><button class="retro-btn" data-move="right" aria-label="Right">→</button></div><div id="club-overlay" hidden>
       <section id="club-panel" role="dialog" aria-modal="true" aria-labelledby="club-title" tabindex="-1">
         <div class="club-head"><h1 id="club-title">QUEST LOG</h1><button id="club-close" type="button" aria-label="Close and resume">X</button></div>
         <div id="club-content"></div>
@@ -552,6 +554,125 @@
             }
         }
 
+        // Separate adventure worlds: independent movement, camera and objectives.
+        const SKIN_CATALOG = Object.freeze({
+            classic:{name:'Classic',body:'#f8d838',tail:'#eab308',price:0},
+            aqua:{name:'Aqua',body:'#5ce1e6',tail:'#269fa8',price:0},
+            violet:{name:'Violet',body:'#c4a0ff',tail:'#8856c7',price:0},
+            ember:{name:'Ember',body:'#ff805c',tail:'#b63c35',price:15},
+            mint:{name:'Mint',body:'#78ed9c',tail:'#258950',price:20},
+            frost:{name:'Frost',body:'#d7f4ff',tail:'#5fa6e3',price:30},
+            midnight:{name:'Midnight',body:'#6973b6',tail:'#252c64',price:40},
+            rose:{name:'Rose',body:'#ff9fc6',tail:'#b44379',price:25},
+            solar:{name:'Solar',body:'#ffca55',tail:'#f07822',price:50}
+        });
+        class SecretAdventure {
+            constructor(g){
+                this.g=g;this.keys=new Set();this.touch=new Map();this.mode=null;
+                this.controls=document.getElementById('adventure-controls');
+                this.buffer=document.createElement('canvas');this.buffer.width=320;this.buffer.height=200;
+                this.c=this.buffer.getContext('2d');
+                const accepted=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
+                window.addEventListener('keydown',e=>{if(!this.active||g.club.opened||!accepted.includes(e.code))return;e.preventDefault();this.keys.add(e.code);},true);
+                window.addEventListener('keyup',e=>this.keys.delete(e.code),true);
+                window.addEventListener('blur',()=>this.clear());
+                this.controls.querySelectorAll('button[data-move]').forEach(b=>{
+                    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);this.touch.set(e.pointerId,b.dataset.move);});
+                    for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>this.touch.delete(e.pointerId));
+                });
+            }
+            get active(){return this.g.state===GAME_STATE.DOOM||this.g.state===GAME_STATE.FORTNITE;}
+            clear(){this.keys.clear();this.touch.clear();}
+            down(...names){return names.some(n=>this.keys.has(n)||[...this.touch.values()].includes(n));}
+            start(mode){
+                this.mode=mode;this.clear();this.t=0;this.notice=0;this.collected=0;this.done=false;
+                if(mode==='doom'){
+                    this.map=['1111111111111','1000001000001','1011101011101','1000100000101','1110101110101','1000101000101','1011101011101','1000000000001','1010111110101','1010000010101','1011111010101','1000000000001','1111111111111'];
+                    this.x=1.5;this.y=1.5;this.angle=0;
+                    this.items=[[5.5,1.5],[1.5,7.5],[9.5,9.5]].map(([x,y])=>({x,y,got:false}));this.portal={x:11.5,y:11.5};
+                }else{
+                    this.x=5;this.y=4;this.angle=0;
+                    this.items=[[10,4],[17,7],[20,16],[9,20],[4,13]].map(([x,y])=>({x,y,got:false}));this.portal={x:21,y:21};
+                    this.trees=[];for(let i=0;i<32;i++){const x=2+((i*17+Math.floor(i/20)*3)%20),y=2+((i*11+Math.floor(i/20)*5)%20);if(Math.hypot(x-5,y-4)>2&&!this.items.some(p=>Math.hypot(x-p.x,y-p.y)<2)&&Math.hypot(x-21,y-21)>2)this.trees.push({x,y});}
+                }
+                this.controls.hidden=false;this.controls.dataset.world=mode;this.g.eventBannerTimer=0;
+            }
+            stop(){this.clear();this.mode=null;this.controls.hidden=true;}
+            wall(x,y){return (this.map[Math.floor(y)]||'')[Math.floor(x)]!=='0';}
+            update(){
+                if(!this.active||!this.mode||this.done)return;
+                this.t++;if(this.notice>0)this.notice--;
+                const up=this.down('KeyW','ArrowUp','up'),dn=this.down('KeyS','ArrowDown','down'),left=this.down('KeyA','ArrowLeft','left'),right=this.down('KeyD','ArrowRight','right');
+                if(this.mode==='doom'){
+                    this.angle+=(Number(right)-Number(left))*.045;
+                    const speed=(Number(up)-Number(dn))*.065,dx=Math.cos(this.angle)*speed,dy=Math.sin(this.angle)*speed;
+                    if(!this.wall(this.x+dx+Math.sign(dx)*.18,this.y))this.x+=dx;
+                    if(!this.wall(this.x,this.y+dy+Math.sign(dy)*.18))this.y+=dy;
+                }else{
+                    let dx=Number(right)-Number(left),dy=Number(dn)-Number(up);const l=Math.hypot(dx,dy)||1;
+                    // Screen-aligned movement in isometric world coordinates.
+                    this.x=Math.max(1,Math.min(23,this.x+(dx+dy)*.09/l));this.y=Math.max(1,Math.min(23,this.y+(dy-dx)*.09/l));
+                    if(dx||dy)this.angle=Math.atan2(dy,dx);
+                }
+                for(const p of this.items)if(!p.got&&Math.hypot(p.x-this.x,p.y-this.y)<.62){p.got=true;this.collected++;this.notice=85;this.g.sound.playScore(true);}
+                if(this.collected===this.items.length&&Math.hypot(this.portal.x-this.x,this.portal.y-this.y)<.72){
+                    this.done=true;const m=this.mode;this.stop();this.g.club.earn(m==='doom'?12:16);if(m==='doom')this.g.exitDoomMode();else this.g.exitFortniteMode();
+                }
+            }
+            text(s,x,y,size=9,color='#fff',align='left'){const c=this.c;c.font=`bold ${size}px monospace`;c.textAlign=align;c.fillStyle='#101523';c.fillText(s,x+1,y+1);c.fillStyle=color;c.fillText(s,x,y);}
+            render(){if(!this.mode)return;this.mode==='doom'?this.dungeon():this.island();const g=this.g,c=g.ctx,physicalW=g.canvas.width,physicalH=g.canvas.height;
+                const ratio=physicalW/physicalH,top=46*VIRTUAL_HEIGHT/Math.max(1,window.innerHeight),bottom=100*VIRTUAL_HEIGHT/Math.max(1,window.innerHeight);
+                const available=VIRTUAL_HEIGHT-top-bottom,aspect=320/200;
+                const dw=Math.min(g.viewWidth,available/ VIRTUAL_HEIGHT*physicalH*aspect/ g.scaleX),dh=dw*g.scaleX/g.scale/aspect;
+                const y=top+(available-dh)/2;
+                c.fillStyle=this.mode==='doom'?'#171522':'#203b60';c.fillRect(0,0,g.viewWidth,VIRTUAL_HEIGHT);
+                c.imageSmoothingEnabled=false;c.drawImage(this.buffer,(g.viewWidth-dw)/2,y,dw,dh);
+                if(y-top>40){c.save();c.textAlign='center';c.font='bold 13px monospace';c.fillStyle='#ffe3a2';c.fillText(this.mode==='doom'?'LOST CITADEL':'RIFT ISLAND',g.viewWidth/2,top+18,g.viewWidth-16);c.font='10px monospace';c.fillStyle='#d9e7ef';c.fillText('Use arrow buttons or WASD',g.viewWidth/2,top+35,g.viewWidth-16);c.restore();}}
+            dungeon(){
+                const c=this.c,w=320,h=200,mid=91;
+                c.fillStyle='#211c28';c.fillRect(0,0,w,mid);c.fillStyle='#30282b';c.fillRect(0,mid,w,h-mid);
+                for(let y=mid+5;y<180;y+=7){c.fillStyle=y%2?'#3b3032':'#4a3636';c.fillRect(0,y,w,1);}
+                const depths=[];const a=this.angle;
+                for(let i=0;i<w;i+=2){
+                    const ray=a+(i/w-.5)*1.12,rx=Math.cos(ray),ry=Math.sin(ray);let d=.03;let wx,wy;for(;d<18;d+=.045){wx=this.x+rx*d;wy=this.y+ry*d;if(this.wall(wx,wy))break;}
+                    const z=Math.max(.12,d*Math.cos(ray-a));depths[i]=depths[i+1]=z;
+                    const hh=Math.min(250,108/z),top=mid-hh/2;const shade=Math.max(.22,1-z*.095);const frac=Math.abs(wx-Math.round(wx))<Math.abs(wy-Math.round(wy))?wy-Math.floor(wy):wx-Math.floor(wx);const seam=frac<.035||frac>.965;c.fillStyle=`rgb(${Math.floor((seam?105:145)*shade)},${Math.floor((seam?44:65)*shade)},${Math.floor((seam?38:56)*shade)})`;c.fillRect(i,top,2,hh);
+                    for(let k=1;k<5;k++){c.fillStyle=`rgba(15,9,13,${.32*shade})`;c.fillRect(i,top+hh*k/5,2,1);}
+                }
+                const all=[...this.items.filter(p=>!p.got).map(p=>({...p,portal:false})),{...this.portal,portal:true}].sort((p,q)=>Math.hypot(q.x-this.x,q.y-this.y)-Math.hypot(p.x-this.x,p.y-this.y));
+                for(const p of all){const dx=p.x-this.x,dy=p.y-this.y,d=Math.hypot(dx,dy);let da=Math.atan2(dy,dx)-a;da=Math.atan2(Math.sin(da),Math.cos(da));const z=d*Math.cos(da);if(z<=.1||Math.abs(da)>.68)continue;const sx=(da/1.12+.5)*w,sz=Math.min(75,(p.portal?62:28)/z),ix=Math.floor(sx);if(ix<0||ix>=w||depths[ix]+.12<z)continue;
+                    c.fillStyle=p.portal?(this.collected===3?'#5fffd3':'#817267'):'#ffcf62';c.fillRect(sx-sz/2,mid-sz/2,sz,sz);c.fillStyle=p.portal?'#302246':'#fff0ab';c.fillRect(sx-sz*.29,mid-sz*.29,sz*.58,sz*.58);
+                }
+                // Compact map with an always visible route and collectible markers.
+                const ox=6,oy=21,s=3.5;for(let y=0;y<13;y++)for(let x=0;x<13;x++){c.fillStyle=this.map[y][x]==='1'?'#9b6152':'#181b25';c.fillRect(ox+x*s,oy+y*s,s,s);}
+                for(const p of this.items)if(!p.got){c.fillStyle='#ffd166';c.fillRect(ox+p.x*s-1,oy+p.y*s-1,3,3);}c.fillStyle='#5ce1e6';c.fillRect(ox+this.portal.x*s-1,oy+this.portal.y*s-1,3,3);c.fillStyle='#fff';c.fillRect(ox+this.x*s-1,oy+this.y*s-1,3,3);
+                c.fillStyle='#171522';c.fillRect(0,0,320,17);this.text('DOOM / LOST CITADEL',7,12,10,'#ffb078');this.text(`RUNES ${this.collected}/3`,313,12,9,'#ffdc8a','right');
+                c.fillStyle='#16141b';c.fillRect(0,174,320,26);this.text(this.collected===3?'PORTAL OPEN - FOLLOW THE MAP':this.notice?'RUNE COLLECTED':'EXPLORE THE MAZE / FIND 3 RUNES',160,187,9,'#ffe9b6','center');this.text('W/S MOVE   A/D TURN',160,197,7,'#bbb2b4','center');
+            }
+            island(){
+                const c=this.c,w=320,h=200;const cx=160,cy=99,scale=13;
+                const project=(x,y)=>[cx+(x-y-this.x+this.y)*scale,cy+(x+y-this.x-this.y)*scale*.48];
+                c.fillStyle='#4296bf';c.fillRect(0,0,w,h);
+                for(let y=0;y<24;y++)for(let x=0;x<24;x++){
+                    const [sx,sy]=project(x,y);if(sx<-30||sx>w+30||sy<-20||sy>h+20)continue;
+                    const edge=x===0||y===0||x===23||y===23;const path=(x===5||y===4||x===20||y===20);const lake=x>11&&x<16&&y>10&&y<15;
+                    c.fillStyle=edge?'#d8c184':lake?'#54bad8':path?'#c5b17d':((x+y)%2?'#71b858':'#78c15d');
+                    c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+scale,sy+scale*.48);c.lineTo(sx,sy+scale*.96);c.lineTo(sx-scale,sy+scale*.48);c.closePath();c.fill();
+                    if(!edge&&!path&&!lake&&(x*7+y*13)%6===0){c.fillStyle='#4b9d4c';c.fillRect(sx+1,sy+5,2,2);}
+                }
+                const objects=[...this.trees.map(p=>({...p,kind:'tree'})),...this.items.filter(p=>!p.got).map(p=>({...p,kind:'crystal'})),{...this.portal,kind:'portal'},{x:this.x,y:this.y,kind:'player'}].sort((a,b)=>a.x+a.y-b.x-b.y);
+                for(const p of objects){const [x,y]=project(p.x,p.y);if(x<-30||x>w+30||y<-30||y>h+25)continue;c.fillStyle='rgba(25,70,43,.23)';c.beginPath();c.ellipse(x,y+5,9,4,0,0,7);c.fill();
+                    if(p.kind==='tree'){c.fillStyle='#8c583d';c.fillRect(x-2,y-13,4,19);c.fillStyle='#287a4a';c.beginPath();c.arc(x,y-15,11,0,7);c.fill();c.fillStyle='#57b55b';c.beginPath();c.arc(x-3,y-18,8,0,7);c.fill();}
+                    else if(p.kind==='player'){c.fillStyle='#263a60';c.fillRect(x-5,y-10,10,14);c.fillStyle='#e7b08b';c.fillRect(x-4,y-20,8,9);c.fillStyle='#694831';c.fillRect(x-5,y-22,10,5);c.fillStyle='#ffcb56';c.fillRect(x-6,y-9,3,9);c.fillStyle='#17253e';c.fillRect(x-5,y+3,4,4);c.fillRect(x+1,y+3,4,4);}
+                    else if(p.kind==='crystal'){const bob=Math.sin(this.t*.07+p.x)*2;c.fillStyle='#a5ffff';c.beginPath();c.moveTo(x,y-22+bob);c.lineTo(x+7,y-11+bob);c.lineTo(x,y-2+bob);c.lineTo(x-7,y-11+bob);c.closePath();c.fill();c.fillStyle='#64a1ff';c.fillRect(x,y-13+bob,3,8);}
+                    else {c.strokeStyle=this.collected===5?'#b6f4ff':'#8c83a5';c.lineWidth=4;c.beginPath();c.ellipse(x,y-13,11,17,0,0,7);c.stroke();}
+                }
+                c.fillStyle='#223c65';c.fillRect(0,0,w,17);this.text('FORTNITE / RIFT ISLAND',7,12,10,'#e8faff');this.text(`SHARDS ${this.collected}/5`,313,12,9,'#a5ffff','right');
+                const ox=273,oy=23,s=1.65;c.fillStyle='#174c69';c.fillRect(ox-2,oy-2,44,44);c.fillStyle='#83bd6d';c.fillRect(ox,oy,24*s,24*s);for(const p of this.items)if(!p.got){c.fillStyle='#b8ffff';c.fillRect(ox+p.x*s-1,oy+p.y*s-1,3,3);}c.fillStyle='#b58df9';c.fillRect(ox+this.portal.x*s-1,oy+this.portal.y*s-1,3,3);c.fillStyle='#fff';c.fillRect(ox+this.x*s-1,oy+this.y*s-1,3,3);
+                c.fillStyle='#213b60';c.fillRect(0,174,w,26);this.text(this.collected===5?'RIFT OPEN - REACH THE PURPLE PORTAL':this.notice?'SHARD FOUND!':'EXPLORE THE ISLAND / FIND 5 SHARDS',160,187,9,'#d7faff','center');this.text('WASD / ARROWS MOVE',160,197,7,'#d7faff','center');
+            }
+        }
+
         class FlappyBirdGame {
             constructor() {
                 this.canvas = document.getElementById('gameCanvas');
@@ -671,6 +792,7 @@
                 this.fctx = this.fnBuffer.getContext('2d');
 
                 this.club = new QuestClub(this);
+                this.adventure = new SecretAdventure(this);
                 this.syncMuteUI();
                 this.bindEvents();
                 this.resize();
@@ -714,9 +836,7 @@
             }
 
             syncFireButtonVisibility() {
-                if (!this.fireControls) return;
-                const show = this.state === GAME_STATE.DOOM || this.state === GAME_STATE.FORTNITE;
-                this.fireControls.classList.toggle('visible', show);
+                if(this.fireControls)this.fireControls.classList.remove('visible');
                 if(this.club){this.club.syncCircuit();this.club.syncDifficulty();}
             }
 
@@ -781,6 +901,8 @@
 
                 window.addEventListener('keydown', (e) => {
                     if (e.defaultPrevented || this.club.opened || e.repeat) return;
+                    if(e.code==='KeyB'){e.preventDefault();this.club.open('shop');return;}
+                    if(this.adventure.active && !['Escape','KeyP','KeyQ','KeyM'].includes(e.code))return;
                     if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); this.club.open('pause'); return; }
                     if (e.code === 'KeyD') { e.preventDefault(); this.club.open('difficulty'); return; }
                     if (e.code === 'KeyQ') { e.preventDefault(); this.club.open('quests'); return; }
@@ -804,7 +926,7 @@
 
                     this.canvas.addEventListener('pointerdown', (e) => {
                         e.preventDefault();
-                        if (this.club.opened || !e.isPrimary || (e.button!==0 && e.button!==2)) return;
+                        if (this.adventure.active || this.club.opened || !e.isPrimary || (e.button!==0 && e.button!==2)) return;
                         if (this.state === GAME_STATE.GAME_OVER && this.gameOverButtons) {
                             const rect=this.canvas.getBoundingClientRect();
                             const vx=(e.clientX-rect.left)/Math.max(rect.width,1)*this.viewWidth;
@@ -829,6 +951,7 @@
 
             resetToReady() {
                 this.state = GAME_STATE.READY;
+                this.adventure?.stop();
                 this.club.onReset();
                 this.accumulator=0;
                 this.groundOffset=0;
@@ -926,27 +1049,10 @@
                 }
             }
 
-            enterDoomMode() {
-                this.state = GAME_STATE.DOOM;
-                this.doomAltitude = 0.5;
-                this.doomVy = -2.2;
-                this.doomGates = [];
-                this.doomDemons = [];
-                this.doomGateTimer = 35;
-                this.doomAmmo = 24;
-                this.doomHealth = 100;
-                this.doomMugshotGrin = 70;
-                this.doomFrags = 0;
-                this.doomClearedGates = 0;
-                this.doomWeaponRecoil = 0;
-                this.doomMuzzleTimer = 0;
-                this.syncFireButtonVisibility();
-                this.triggerFlash('#ff3b1f', 0.8);
-                this.sound.playPickupMode(true);
-                this.showBanner('SUPER SHOTGUN! DOOM MODE');
-            }
+            enterDoomMode() { this.state=GAME_STATE.DOOM;this.adventure.start('doom');this.syncFireButtonVisibility();this.sound.playPickupMode(true); }
 
             exitDoomMode() {
+                this.adventure.stop();
                 this.state = GAME_STATE.PLAYING;
                 this.bird.y = PLAYFIELD_HEIGHT * 0.42;
                 this.bird.vy = -3.5;
@@ -961,25 +1067,10 @@
                 this.showBanner('ESCAPED HELL! +3 PTS');
             }
 
-            enterFortniteMode() {
-                this.state = GAME_STATE.FORTNITE;
-                this.fnAltitude = 0.5;
-                this.fnVy = -2.0;
-                this.fnTargets = [];
-                this.fnTargetTimer = 20;
-                this.fnRiftProgress = 0;
-                this.fnShield = 100;
-                this.fnEliminations = 0;
-                this.fnWeaponRecoil = 0;
-                this.fnMuzzleTimer = 0;
-                this.fnFireCooldown = 0;
-                this.syncFireButtonVisibility();
-                this.triggerFlash('#ffd700', 0.75);
-                this.sound.playPickupMode(false);
-                this.showBanner('GOLDEN SCAR! BATTLE ROYALE');
-            }
+            enterFortniteMode() { this.state=GAME_STATE.FORTNITE;this.adventure.start('island');this.syncFireButtonVisibility();this.sound.playPickupMode(false); }
 
             exitFortniteMode() {
+                this.adventure.stop();
                 this.state = GAME_STATE.PLAYING;
                 this.bird.y = PLAYFIELD_HEIGHT * 0.42;
                 this.bird.vy = -3.5;
@@ -1017,6 +1108,7 @@
             }
 
             fireWeapon() {
+                if(this.adventure?.active)return;
                 if (this.club.opened) return;
                 if (this.state === GAME_STATE.DOOM) {
                     if (this.doomWeaponRecoil > 0.25) return;
@@ -1321,119 +1413,9 @@
                 }
             }
 
-            updateDoomMode(dt) {
-                const grav = this.activeEvent === 'ZERO_G' ? 0.14 : 0.24;
-                this.doomVy = Math.min(5.5, this.doomVy + grav * dt);
-                this.doomAltitude = Math.max(0.12, Math.min(0.88, this.doomAltitude + this.doomVy * 0.004 * dt));
+            updateDoomMode() { this.adventure.update(); }
 
-                if (this.doomWeaponRecoil > 0) this.doomWeaponRecoil = Math.max(0, this.doomWeaponRecoil - 0.11 * dt);
-                if (this.doomMuzzleTimer > 0) this.doomMuzzleTimer = Math.max(0, this.doomMuzzleTimer - dt);
-                if (this.doomMugshotGrin > 0) this.doomMugshotGrin = Math.max(0, this.doomMugshotGrin - dt);
-
-                this.doomGateTimer += dt;
-                if (this.doomGateTimer >= 68) {
-                    this.doomGateTimer = 0;
-                    this.doomGates.push({
-                        z: 1.0,
-                        gapY: 0.25 + Math.random() * 0.5,
-                        gapHalf: 0.19,
-                        passed: false,
-                        blasted: false
-                    });
-                }
-
-                if (Math.random() < 0.025 * dt && this.doomDemons.length < 3) {
-                    this.doomDemons.push({
-                        z: 1.0,
-                        laneOffset: (Math.random() - 0.5) * 0.65,
-                        alt: 0.25 + Math.random() * 0.5,
-                        screenX: 160
-                    });
-                }
-
-                for (let i = this.doomGates.length - 1; i >= 0; i--) {
-                    const g = this.doomGates[i];
-                    g.z -= 0.0145 * dt;
-
-                    if (g.z < 0.18 && g.z > 0.05 && !g.blasted) {
-                        const outsideGap = Math.abs(this.doomAltitude - g.gapY) > g.gapHalf;
-                        if (outsideGap) {
-                            this.doomHealth -= 25;
-                            g.blasted = true;
-                            this.sound.playHit();
-                            this.triggerFlash('#ff0000', 0.45);
-                            if (this.doomHealth <= 0) {
-                                this.bird.y = PLAYFIELD_HEIGHT * 0.5;
-                                this.finishGameOver();
-                                return;
-                            }
-                        }
-                    }
-
-                    if (!g.passed && g.z <= 0.05) {
-                        g.passed = true;
-                        this.doomClearedGates++;
-                        this.score++;
-                        this.updateBestScore();
-                        this.sound.playScore(false);
-
-                        if (this.doomClearedGates >= this.doomExitTargetGates) {
-                            this.exitDoomMode();
-                            return;
-                        }
-                    }
-
-                    if (g.z <= -0.05) {
-                        this.doomGates.splice(i, 1);
-                    }
-                }
-
-                for (let i = this.doomDemons.length - 1; i >= 0; i--) {
-                    const dem = this.doomDemons[i];
-                    dem.z -= 0.012 * dt;
-                    dem.screenX = 160 + dem.laneOffset * (1 - dem.z) * 140;
-                    if (dem.z <= 0.08) {
-                        this.doomDemons.splice(i, 1);
-                    }
-                }
-            }
-
-            updateFortniteMode(dt) {
-                const grav = this.activeEvent === 'ZERO_G' ? 0.13 : 0.22;
-                this.fnVy = Math.min(5.2, this.fnVy + grav * dt);
-                this.fnAltitude = Math.max(0.14, Math.min(0.86, this.fnAltitude + this.fnVy * 0.004 * dt));
-
-                if (this.fnWeaponRecoil > 0) this.fnWeaponRecoil = Math.max(0, this.fnWeaponRecoil - 0.14 * dt);
-                if (this.fnMuzzleTimer > 0) this.fnMuzzleTimer = Math.max(0, this.fnMuzzleTimer - dt);
-                if (this.fnFireCooldown > 0) this.fnFireCooldown = Math.max(0, this.fnFireCooldown - dt);
-
-                this.fnRiftProgress = Math.min(this.fnRiftGoal, this.fnRiftProgress + 0.11 * dt);
-                if (this.fnRiftProgress >= this.fnRiftGoal) {
-                    this.exitFortniteMode();
-                    return;
-                }
-
-                this.fnTargetTimer += dt;
-                if (this.fnTargetTimer >= 42 && this.fnTargets.length < 4) {
-                    this.fnTargetTimer = 0;
-                    this.fnTargets.push({
-                        z: 1.0,
-                        lane: (Math.random() - 0.5) * 0.85,
-                        alt: 0.25 + Math.random() * 0.5,
-                        kind: Math.random() < 0.45 ? 'LLAMA' : 'DRONE',
-                        screenX: 160
-                    });
-                }
-
-                for (let i = this.fnTargets.length - 1; i >= 0; i--) {
-                    const t = this.fnTargets[i];
-                    t.z -= 0.013 * dt;
-                    t.screenX = 160 + t.lane * (1 - t.z) * 145;
-                    if (t.z <= 0.04) {
-                        this.fnTargets.splice(i, 1);
-                    }
-                }
-            }
+            updateFortniteMode() { this.adventure.update(); }
 
             loop(timestamp) {
                 const rawDt=this.lastTime===null?0:Math.max(0,(timestamp-this.lastTime)/(1000/60));
@@ -1461,15 +1443,13 @@
                 this.ctx.setTransform(this.scaleX, 0, 0, this.scale, 0, 0);
 
                 if (this.state === GAME_STATE.DOOM) {
-                    this.drawDoomScene();
-                    this.drawEventBanner();
+                    this.adventure.render();
                     this.ctx.restore();
                     return;
                 }
 
                 if (this.state === GAME_STATE.FORTNITE) {
-                    this.drawFortniteScene();
-                    this.drawEventBanner();
+                    this.adventure.render();
                     this.ctx.restore();
                     return;
                 }
@@ -2499,18 +2479,19 @@
             constructor(game) {
                 this.game = game;
                 this.storageKey = 'flappy_neon_club_v1';
-                this.data = { total:0, bestRun:0, centered:0, runs:0, circuits:0, badges:[], skin:'classic' };
+                this.data = { total:0, bestRun:0, centered:0, runs:0, circuits:0, badges:[], skin:'classic', feathers:0, owned:['classic'] };
                 this.circuit=null;
                 try {
                     const raw = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
                     if (raw && typeof raw === 'object') {
                         for (const k of ['total','bestRun','centered','runs','circuits']) if (Number.isSafeInteger(raw[k]) && raw[k]>=0) this.data[k]=raw[k];
                         if (Array.isArray(raw.badges)) this.data.badges = [...new Set(raw.badges.filter(b=>['three','five','precision','timing'].includes(b)))];
-                        if (['classic','aqua','violet'].includes(raw.skin)) this.data.skin=raw.skin;
+                        if(Number.isSafeInteger(raw.feathers)&&raw.feathers>=0)this.data.feathers=raw.feathers;
+                        if(Array.isArray(raw.owned))this.data.owned=['classic',...new Set(raw.owned.filter(k=>Object.hasOwn(SKIN_CATALOG,k)&&SKIN_CATALOG[k].price>0))];
+                        if (Object.hasOwn(SKIN_CATALOG,raw.skin)) this.data.skin=raw.skin;
                     }
                 } catch (_) {}
-                if (!this.unlocked) this.data.skin='classic';
-                if (this.data.skin==='violet' && !this.data.badges.includes('precision')) this.data.skin='classic';
+                if (!this.canEquip(this.data.skin)) this.data.skin='classic';
                 this.runPipes=0;
                 this.mission=null;
                 this.opened=false;
@@ -2520,6 +2501,7 @@
                 this.panel=this.$('club-panel');
                 this.content=this.$('club-content');
                 this.$('questBtn').addEventListener('click',()=>this.open('quests'));
+                this.$('shopBtn').addEventListener('click',()=>this.open('shop'));
                 this.$('pauseBtn').addEventListener('click',()=>this.open('pause'));
                 this.$('difficultyBtn').addEventListener('click',()=>this.open('difficulty'));
                 this.syncDifficulty();
@@ -2553,15 +2535,22 @@
             ]; }
             get completed() { return this.goals.filter(q=>q.value>=q.target).length; }
             get unlocked() { return this.completed===3; }
-            get palette() { return ({classic:{body:'#f8d838',tail:'#eab308'},aqua:{body:'#5ce1e6',tail:'#269fa8'},violet:{body:'#c4a0ff',tail:'#8856c7'}})[this.data.skin] || {body:'#f8d838',tail:'#eab308'}; }
+            get palette() { return SKIN_CATALOG[this.data.skin] || SKIN_CATALOG.classic; }
+            canEquip(id){return this.data.owned.includes(id)||(id==='aqua'&&this.unlocked)||(id==='violet'&&this.unlocked&&this.data.badges.includes('precision'));}
+            earn(n){this.data.feathers+=n;this.save();this.refreshButton();}
+            showShop(){
+                this.setPage('FEATHER SHOP',`<p>Balance: <strong>${this.data.feathers} feathers</strong>. Earn 1 per passed pipe, plus 1 for a centered pass. Finish secret worlds for bonus feathers. Cosmetic only.</p><div class="skin-grid">${Object.entries(SKIN_CATALOG).map(([id,k])=>{const owned=this.canEquip(id),active=this.data.skin===id,locked=!owned&&k.price===0;return `<div class="skin-card ${active?'equipped':''}"><svg viewBox="0 0 64 42" aria-hidden="true"><path fill="${k.tail}" stroke="#383842" stroke-width="2" d="M18 19L5 12 9 23 5 29 20 25Z"/><ellipse cx="28" cy="21" rx="18" ry="14" fill="${k.body}" stroke="#383842" stroke-width="2"/><ellipse cx="23" cy="26" rx="9" ry="6" fill="#fff5a8"/><circle cx="37" cy="16" r="7" fill="white" stroke="#383842"/><circle cx="40" cy="16" r="2.5" fill="#222"/><path fill="#ff9b35" stroke="#383842" d="M43 23L58 23 58 27 43 29Z"/></svg><strong>${k.name}</strong><p>${owned?'Owned':locked?(id==='aqua'?'Finish quests':'Precision badge'):k.price+' feathers'}</p><button id="shop-${id}" ${active||locked||(!owned&&this.data.feathers<k.price)?'disabled':''}>${active?'EQUIPPED':owned?'EQUIP':locked?'LOCKED':'BUY'}</button></div>`;}).join('')}</div><div class="club-actions"><button id="shop-return" class="gold">RETURN TO GAME</button></div>`);
+                for(const [id,k] of Object.entries(SKIN_CATALOG))this.bind('shop-'+id,()=>{if(!this.canEquip(id)){if(!k.price||this.data.feathers<k.price)return;this.data.feathers-=k.price;this.data.owned.push(id);}this.data.skin=id;this.flushSave();this.refreshButton();this.showShop();});this.bind('shop-return',()=>this.close());
+            }
             save() { if(this.saveTimer)return;this.saveTimer=setTimeout(()=>{this.saveTimer=null;this.flushSave();},100); }
             flushSave(){try{localStorage.setItem(this.storageKey,JSON.stringify(this.data));}catch(_){}}
-            refreshButton() { const b=this.$('questBtn'),label=this.unlocked?'NEON CLUB':`QUESTS ${this.completed}/3`;if(b.textContent!==label)b.textContent=label;this.syncCircuit(); }
+            refreshButton() { const shop=this.$('shopBtn');if(shop)shop.title=`${this.data.feathers} feathers`;const b=this.$('questBtn'),label=this.unlocked?'NEON CLUB':`QUESTS ${this.completed}/3`;if(b.textContent!==label)b.textContent=label;this.syncCircuit(); }
             onStart() { this.runPipes=0; this.data.runs++; this.save(); }
             onReset() { this.runPipes=0; this.mission=null; this.circuit=null; this.syncCircuit(); }
             onEnd() { this.mission=null; this.circuit=null; this.syncCircuit(); this.save(); }
             onPipe(centered) {
                 const before=this.completed;
+                this.earn(centered?2:1);
                 this.runPipes++; this.data.total++; this.data.bestRun=Math.max(this.runPipes,this.data.bestRun);
                 if (centered) this.data.centered++;
                 if(this.circuit){this.circuit.pipes++;if(centered)this.circuit.centered++;if(this.circuit.pipes===5){const perfect=this.circuit.centered>=2;this.circuit=null;if(perfect){this.data.circuits++;this.game.showBanner('CIRCUIT COMPLETE!');this.game.sound.playScore(true);}else this.game.showBanner('CIRCUIT FINISHED');}this.syncCircuit();}
@@ -2581,16 +2570,18 @@
             award(id) { if (!this.data.badges.includes(id)) this.data.badges.push(id); this.save(); }
             open(page) {
                 if (!this.opened) this.returnFocus=document.activeElement;
+                this.game.adventure?.clear();
                 this.opened=true; this.overlay.hidden=false;
                 this.skill=null;
                 this.$('skill-zone').hidden=true; this.content.hidden=false;
                 this.$('club-status').textContent='';
-                if (page==='pause') this.showPause(); else if(page==='difficulty')this.showDifficulty(); else if (this.unlocked) this.showClub(); else this.showQuests();
+                if(page==='shop') this.showShop(); else if (page==='pause') this.showPause(); else if(page==='difficulty')this.showDifficulty(); else if (this.unlocked) this.showClub(); else this.showQuests();
                 this.panel.focus();
             }
             close() {
                 this.skill=null; this.opened=false; this.overlay.hidden=true;
-                this.game.lastTime=null;this.game.accumulator=0;
+                this.game.adventure?.clear();
+                this.game.lastTime=null;this.game.accumulator=0;this.game.hasRendered=false;
                 // Avoid keeping a menu button focused when Space should flap.
                 if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
             }
@@ -2609,9 +2600,9 @@
                 this.bind('settings-return',()=>this.close());
             }
             showPause() {
-                this.setPage('PAUSED',`<p>Take a break. Your flight is frozen.</p><div class="club-actions"><button class="gold" id="resume-game">RESUME</button><button id="open-quests">${this.unlocked?'NEON CLUB':'QUEST LOG'}</button><button id="open-settings">SETTINGS</button><button id="restart-game">RESTART</button></div>`);
+                this.setPage('PAUSED',`<p>Take a break. Your flight is frozen.</p><div class="club-actions"><button class="gold" id="resume-game">RESUME</button><button id="open-quests">${this.unlocked?'NEON CLUB':'QUEST LOG'}</button><button id="open-settings">SETTINGS</button><button id="open-shop">SKIN SHOP</button><button id="restart-game">RESTART</button></div>`);
                 this.bind('resume-game',()=>this.close()); this.bind('open-quests',()=>this.unlocked?this.showClub():this.showQuests());
-                this.bind('open-settings',()=>this.showDifficulty());
+                this.bind('open-settings',()=>this.showDifficulty());this.bind('open-shop',()=>this.showShop());
                 this.bind('restart-game',()=>{ this.game.resetToReady(); this.close(); });
             }
             showQuests() {
