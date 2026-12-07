@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Flappy Bird</title>
+    <title>Flappy Bird — Neon Remastered 2</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -138,6 +138,37 @@
                 font-size: 9px;
             }
         }
+        /* Quest log and bonus club: same retro palette and typography. */
+        #club-controls { position:fixed; z-index:26; left:max(10px,env(safe-area-inset-left)); bottom:max(10px,env(safe-area-inset-bottom)); display:flex; gap:7px; align-items:center; }
+        #club-controls .retro-btn { font-size:9px; padding:8px; }
+        #club-controls[hidden], #club-overlay[hidden], #skill-zone[hidden] { display:none !important; }
+        #club-overlay { position:fixed; inset:0; z-index:40; background:rgba(13,17,30,.82); display:grid; place-items:center; padding:12px; touch-action:pan-y; }
+        #club-panel { width:min(100%,510px); max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; touch-action:pan-y; color:#fff3b0; background:#24253b; border:4px solid #ffd166; box-shadow:0 6px 0 #111827, inset 0 0 0 3px #8e6335; padding:18px; font-size:10px; line-height:1.75; }
+        #club-panel h1 { font-size:clamp(15px,4vw,24px); color:#f8e71c; text-shadow:3px 3px #89541a; line-height:1.5; margin:4px 0 12px; }
+        #club-panel h2 { font-size:11px; color:#8ee8ea; margin:14px 0 7px; }
+        #club-panel p { margin:7px 0; }
+        #club-panel button { font-family:inherit; font-size:10px; line-height:1.5; cursor:pointer; padding:9px 10px; color:#fff3b0; background:#383951; border:2px solid #a68a52; box-shadow:0 3px #111827; }
+        #club-panel button:hover, #club-panel button:focus-visible { border-color:#fff3b0; outline:2px solid #8ee8ea; }
+        #club-panel button:disabled { opacity:.5; cursor:default; }
+        #club-panel button.gold { background:#f8d838; color:#383842; border-color:#ffe9a1; }
+        .club-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+        .quest-row { border:2px solid #5b6277; background:#191e31; margin:8px 0; padding:9px; }
+        .quest-row.done { border-color:#79d685; }
+        .quest-name { display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:9px; }
+        .quest-bar { background:#353a50; height:8px; margin-top:7px; border:1px solid #81869a; }
+        .quest-bar span { display:block; height:100%; background:#79d685; }
+        .club-actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+        .club-actions button { flex:1 1 125px; }
+        #skill-track { height:26px; position:relative; border:2px solid #f8d838; background:#111827; margin:14px 0; overflow:hidden; }
+        #skill-target { position:absolute; top:0; bottom:0; background:#388b72; }
+        #skill-marker { position:absolute; top:0; bottom:0; width:4px; background:#fff3b0; transform:translateX(-50%); }
+        #club-status { color:#8ee8ea; min-height:1.7em; }
+        @media(max-width:480px) { #club-panel { padding:12px; } #club-controls .retro-btn { font-size:8px; padding:7px; } }
+        @media(prefers-reduced-motion:reduce) { #flash-overlay { transition:none; } }
+    #circuitBtn[hidden]{display:none!important} #circuitBtn:disabled{opacity:.7} #club-controls {flex-wrap:wrap;max-width:70vw;} #club-panel{background:linear-gradient(150deg,#303653,#171c31 80%);box-shadow:0 6px 0 #111827,inset 0 0 0 3px #8e6335,0 0 34px #5ce1e633;}
+        #difficultyBtn[hidden]{display:none!important}
+        #difficultyBtn {white-space:nowrap;}
+        #club-controls .retro-btn:disabled{opacity:.65;cursor:default}
     </style>
 </head>
 <body>
@@ -158,6 +189,23 @@
         </button>
     </div>
 
+    <div id="club-controls" aria-label="Game menu">
+        <button id="questBtn" class="retro-btn" type="button">QUESTS 0/3</button>
+        <button id="difficultyBtn" class="retro-btn" type="button">NORMAL</button><button id="pauseBtn" class="retro-btn" type="button">II</button><button id="circuitBtn" class="retro-btn" type="button" hidden>CIRCUIT</button>
+    </div>
+    <div id="club-overlay" hidden>
+      <section id="club-panel" role="dialog" aria-modal="true" aria-labelledby="club-title" tabindex="-1">
+        <div class="club-head"><h1 id="club-title">QUEST LOG</h1><button id="club-close" type="button" aria-label="Close and resume">X</button></div>
+        <div id="club-content"></div>
+        <div id="skill-zone" hidden>
+          <h2>NEON TIMING</h2><p>Stop the marker in the green zone. Five attempts, three hits to earn the timing badge.</p>
+          <div id="skill-track" aria-hidden="true"><div id="skill-target"></div><div id="skill-marker"></div></div>
+          <p id="skill-result" aria-live="polite"></p>
+          <div class="club-actions"><button id="skill-stop" class="gold" type="button">STOP</button><button id="skill-back" type="button">BACK</button></div>
+        </div>
+        <p id="club-status" role="status"></p>
+      </section>
+    </div>
     <script>
         'use strict';
 
@@ -166,6 +214,12 @@
         const GROUND_HEIGHT = 96;
         const PLAYFIELD_HEIGHT = VIRTUAL_HEIGHT - GROUND_HEIGHT;
 
+        const DIFFICULTIES = Object.freeze({
+            easy: {label:'EASY', gap:166, speed:2.05, spacing:205, gravity:.32, jump:-6.2, variation:65},
+            normal: {label:'NORMAL', gap:128, speed:2.65, spacing:178, gravity:.38, jump:-6.8, variation:130},
+            hard: {label:'HARD', gap:104, speed:3.25, spacing:170, gravity:.42, jump:-7.0, variation:115},
+            extreme: {label:'EXTREME', gap:84, speed:3.8, spacing:162, gravity:.46, jump:-7.2, variation:100}
+        });
         const GAME_STATE = {
             READY: 'READY',
             PLAYING: 'PLAYING',
@@ -180,6 +234,9 @@
             constructor() {
                 this.ctx = null;
                 this.masterGain = null;
+                this.flapPCM=new Float32Array(Math.ceil(22050*.12));
+                let phase=0;
+                for(let i=0;i<this.flapPCM.length;i++){const t=i/22050;phase+=210*Math.pow(520/210,Math.min(1,t/.09))/22050;this.flapPCM[i]=(1-4*Math.abs((phase%1)-.5))*.32*Math.min(1,t/.012)*Math.exp(-Math.max(0,t-.012)*45);}
                 this.muted = false;
                 try {
                     const saved = localStorage.getItem('flappy_bird_muted_v1');
@@ -201,9 +258,12 @@
                         this.masterGain = this.ctx.createGain();
                         this.masterGain.gain.value = this.muted ? 0 : 0.45;
                         this.masterGain.connect(compressor);
+                        this.flapBuffer=this.ctx.createBuffer(1,this.flapPCM.length,22050);
+                        this.flapBuffer.copyToChannel(this.flapPCM,0);
+
                     }
-                    if (this.ctx.state === 'suspended') {
-                        this.ctx.resume().catch(() => {});
+                    if (this.ctx.state === 'suspended' && !this.resuming) {
+                        this.resuming=true;this.ctx.resume().catch(()=>{}).finally(()=>{this.resuming=false;});
                     }
                 } catch (_) {}
             }
@@ -219,26 +279,12 @@
             }
 
             playFlap(pitchScale = 1) {
-                if (this.muted) return;
+                if(this.muted)return;
                 this.unlock();
-                if (!this.ctx || !this.masterGain) return;
-                try {
-                    const now = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(210 * pitchScale, now);
-                    osc.frequency.exponentialRampToValueAtTime(520 * pitchScale, now + 0.09);
-
-                    gain.gain.setValueAtTime(0.001, now);
-                    gain.gain.linearRampToValueAtTime(0.32, now + 0.012);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-
-                    osc.connect(gain);
-                    gain.connect(this.masterGain);
-                    osc.start(now);
-                    osc.stop(now + 0.12);
-                } catch (_) {}
+                if(!this.ctx||!this.masterGain||!this.flapBuffer)return;
+                if(this.lastFlapAudio!==undefined && this.ctx.currentTime-this.lastFlapAudio<.045)return;
+                this.lastFlapAudio=this.ctx.currentTime;
+                try {const source=this.ctx.createBufferSource();source.buffer=this.flapBuffer;source.playbackRate.value=pitchScale;source.connect(this.masterGain);source.onended=()=>source.disconnect();source.start();}catch(_){}
             }
 
             playScore(bonus = false) {
@@ -402,7 +448,7 @@
         class FlappyBirdGame {
             constructor() {
                 this.canvas = document.getElementById('gameCanvas');
-                this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+                this.ctx = this.canvas ? this.canvas.getContext('2d', {alpha:false}) : null;
                 this.flashEl = document.getElementById('flash-overlay');
                 this.muteBtn = document.getElementById('muteBtn');
                 this.soundIcon = document.getElementById('soundIcon');
@@ -416,14 +462,24 @@
                 this.scaleX = 1;
                 this.flashTimeout = null;
                 this.frames = 0;
-                this.lastTime = 0;
+                this.lastTime = null;
+                this.accumulator = 0;
+                this.landscapes = new Map();
+                this.difficulty = 'normal';
+                this.quality = 'auto';
+                try {
+                    const d = localStorage.getItem('flappy_difficulty_v2');
+                    if (Object.hasOwn(DIFFICULTIES,d)) this.difficulty = d;
+                    const q = localStorage.getItem('flappy_quality_v2');
+                    if (['auto','low','high'].includes(q)) this.quality = q;
+                } catch (_) {}
 
                 // Score & Medals
                 this.score = 0;
                 this.bestScore = 0;
                 this.isNewBest = false;
                 try {
-                    const savedBest = parseInt(localStorage.getItem('flappy_bird_best_v1') || '0', 10);
+                    const savedBest = parseInt(localStorage.getItem(this.bestKey) || (this.difficulty==='normal' ? localStorage.getItem('flappy_bird_best_v1') : '0') || '0', 10);
                     if (!Number.isNaN(savedBest) && savedBest > 0) this.bestScore = savedBest;
                 } catch (_) {}
 
@@ -502,12 +558,32 @@
                 this.fnBuffer.height = 200;
                 this.fctx = this.fnBuffer.getContext('2d');
 
+                this.club = new QuestClub(this);
                 this.syncMuteUI();
                 this.bindEvents();
                 this.resize();
                 requestAnimationFrame((t) => this.loop(t));
             }
 
+            get rules() { return DIFFICULTIES[this.difficulty]; }
+            get bestKey() { return 'flappy_best_v2_' + this.difficulty; }
+            setDifficulty(id) {
+                if (!Object.hasOwn(DIFFICULTIES,id) || ![GAME_STATE.READY,GAME_STATE.GAME_OVER].includes(this.state)) return false;
+                this.difficulty=id;
+                this.bestScore=0;
+                try {
+                    localStorage.setItem('flappy_difficulty_v2',id);
+                    this.bestScore=Math.max(0,parseInt(localStorage.getItem(this.bestKey) || (id==='normal'?localStorage.getItem('flappy_bird_best_v1'):'0') || '0',10)||0);
+                } catch (_) {}
+                this.resetToReady();
+                return true;
+            }
+            setQuality(id) {
+                if (!['auto','low','high'].includes(id)) return;
+                this.quality=id;
+                try {localStorage.setItem('flappy_quality_v2',id);} catch (_) {}
+                this.resize();
+            }
             randomInt(min, max) {
                 return Math.floor(Math.random() * (max - min + 1)) + min;
             }
@@ -529,6 +605,7 @@
                 if (!this.fireControls) return;
                 const show = this.state === GAME_STATE.DOOM || this.state === GAME_STATE.FORTNITE;
                 this.fireControls.classList.toggle('visible', show);
+                if(this.club){this.club.syncCircuit();this.club.syncDifficulty();}
             }
 
             triggerFlash(color = '#ffffff', opacity = 0.72) {
@@ -543,13 +620,17 @@
 
             resize() {
                 if (!this.canvas || !this.ctx) return;
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const cap = this.quality==='low'?0.85:this.quality==='high'?2:1.5;
                 const rect = this.canvas.getBoundingClientRect();
                 const cssWidth = Math.max(rect.width, 1);
                 const cssHeight = Math.max(rect.height, 1);
 
-                this.canvas.width = Math.round(cssWidth * dpr);
-                this.canvas.height = Math.round(cssHeight * dpr);
+                const dpr=Math.min(window.devicePixelRatio||1,cap,Math.sqrt((this.quality==='high'?3000000:1500000)/(cssWidth*cssHeight)));
+                const pixelW=Math.max(1,Math.round(cssWidth*dpr)),pixelH=Math.max(1,Math.round(cssHeight*dpr));
+                this.pausedFrame=false;
+                if(this.canvas.width!==pixelW)this.canvas.width=pixelW;
+                if(this.canvas.height!==pixelH)this.canvas.height=pixelH;
+                const oldWidth=this.viewWidth,oldX=this.bird.x;
 
                 this.scale = this.canvas.height / VIRTUAL_HEIGHT;
                 this.viewWidth = Math.max(240, this.canvas.width / this.scale);
@@ -558,10 +639,16 @@
 
                 this.ctx.setTransform(this.scaleX, 0, 0, this.scale, 0, 0);
                 this.ctx.imageSmoothingEnabled = false;
+                if (oldX!==this.bird.x && this.state===GAME_STATE.PLAYING) for(const p of this.pipes)p.x+=this.bird.x-oldX;
+                if(!this.landscapes.size || Math.ceil(oldWidth)!==Math.ceil(this.viewWidth)) {
+                    this.landscapes.clear();
+                    for(const theme of ['day','gold','night']) this.buildLandscape(theme);
+                }
+                this.lastTime=null;this.accumulator=0;
             }
 
             bindEvents() {
-                window.addEventListener('resize', () => this.resize());
+                window.addEventListener('resize', () => {if(this.resizePending)return;this.resizePending=requestAnimationFrame(()=>{this.resizePending=0;this.resize();});});
 
                 if (this.muteBtn) {
                     this.muteBtn.addEventListener('click', (e) => {
@@ -575,14 +662,17 @@
                     const fireHandler = (e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        this.sound.unlock();
                         this.fireWeapon();
                     };
                     this.fireBtn.addEventListener('pointerdown', fireHandler);
                 }
 
                 window.addEventListener('keydown', (e) => {
-                    if (e.repeat) return;
+                    if (e.defaultPrevented || this.club.opened || e.repeat) return;
+                    if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); this.club.open('pause'); return; }
+                    if (e.code === 'KeyD') { e.preventDefault(); this.club.open('difficulty'); return; }
+                    if (e.code === 'KeyQ') { e.preventDefault(); this.club.open('quests'); return; }
+                    if (e.code === 'KeyC') { e.preventDefault(); this.club.startCircuit(); return; }
                     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
                         e.preventDefault();
                         this.handlePrimaryAction();
@@ -601,17 +691,18 @@
                     });
 
                     this.canvas.addEventListener('pointerdown', (e) => {
-                        this.sound.unlock();
-                        const rect = this.canvas.getBoundingClientRect();
-                        const vx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * this.viewWidth;
-                        const vy = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * VIRTUAL_HEIGHT;
-
+                        e.preventDefault();
+                        if (this.club.opened || !e.isPrimary || (e.button!==0 && e.button!==2)) return;
                         if (this.state === GAME_STATE.GAME_OVER && this.gameOverButtons) {
+                            const rect=this.canvas.getBoundingClientRect();
+                            const vx=(e.clientX-rect.left)/Math.max(rect.width,1)*this.viewWidth;
+                            const vy=(e.clientY-rect.top)/Math.max(rect.height,1)*VIRTUAL_HEIGHT;
                             const b = this.gameOverButtons.playAgain;
                             if (vx >= b.x && vx <= b.x + b.w && vy >= b.y && vy <= b.y + b.h) {
                                 this.resetToReady();
                                 return;
                             }
+                            return;
                         }
 
                         if (e.button === 2) {
@@ -626,6 +717,12 @@
 
             resetToReady() {
                 this.state = GAME_STATE.READY;
+                this.club.onReset();
+                this.accumulator=0;
+                this.groundOffset=0;
+                this.eventBannerText='';
+                clearTimeout(this.flashTimeout);
+                if(this.flashEl)this.flashEl.style.opacity='0';
                 this.score = 0;
                 this.isNewBest = false;
                 this.pipes = [];
@@ -655,10 +752,11 @@
             }
 
             handlePrimaryAction() {
-                this.sound.unlock();
+                if (this.club.opened) return;
 
                 if (this.state === GAME_STATE.READY) {
                     this.state = GAME_STATE.PLAYING;
+                    this.club.onStart(); this.club.syncDifficulty();
                     this.flapMainBird();
                     this.spawnPipe();
                     this.pipeSpawnTimer = 0;
@@ -690,7 +788,7 @@
             }
 
             flapMainBird() {
-                const jumpVel = this.activeEvent === 'ZERO_G' ? -5.7 : -6.8;
+                const jumpVel = this.activeEvent === 'ZERO_G' ? this.rules.jump*5.7/6.8 : this.rules.jump;
                 this.bird.vy = jumpVel;
                 this.bird.wingPhase = 0.2;
                 this.sound.playFlap(this.activeEvent === 'ZERO_G' ? 1.15 : 1.0);
@@ -698,6 +796,8 @@
             }
 
             spawnFeatherBurst(x, y, count, color) {
+                if(this.quality==='low')count=Math.ceil(count/2);
+                if(this.particles.length+count>120)this.particles.splice(0,this.particles.length+count-120);
                 for (let i = 0; i < count; i++) {
                     this.particles.push({
                         x,
@@ -803,6 +903,7 @@
             }
 
             fireWeapon() {
+                if (this.club.opened) return;
                 if (this.state === GAME_STATE.DOOM) {
                     if (this.doomWeaponRecoil > 0.25) return;
                     if (this.doomAmmo <= 0) {
@@ -865,16 +966,18 @@
                     this.bestScore = this.score;
                     this.isNewBest = true;
                     try {
-                        localStorage.setItem('flappy_bird_best_v1', String(this.bestScore));
+                        localStorage.setItem(this.bestKey, String(this.bestScore));
+                        if(this.difficulty==='normal')localStorage.setItem('flappy_bird_best_v1',String(this.bestScore));
                     } catch (_) {}
                 }
             }
 
             spawnPipe() {
-                const gapHeight = 128;
+                const gapHeight = this.rules.gap;
                 const minTop = 58;
                 const maxTop = PLAYFIELD_HEIGHT - gapHeight - 58;
-                const topHeight = this.randomInt(minTop, Math.max(minTop + 10, maxTop));
+                const prev=this.pipes[this.pipes.length-1];
+                const topHeight=this.randomInt(prev?Math.max(minTop,prev.topHeight-this.rules.variation):minTop,prev?Math.min(maxTop,prev.topHeight+this.rules.variation):maxTop);
 
                 let pickup = null;
                 if (
@@ -896,7 +999,7 @@
                 }
 
                 this.pipes.push({
-                    x: this.viewWidth + 24,
+                    x: prev ? prev.x+this.rules.spacing : Math.min(this.viewWidth+24,this.bird.x+270),
                     width: 58,
                     topHeight,
                     gapHeight,
@@ -909,6 +1012,7 @@
             triggerCrash() {
                 if (this.state === GAME_STATE.DYING || this.state === GAME_STATE.GAME_OVER) return;
                 this.activeEvent = null;
+                this.meteors=[];
                 this.state = GAME_STATE.DYING;
                 this.bird.vy = -5.2;
                 this.syncFireButtonVisibility();
@@ -919,6 +1023,7 @@
 
             finishGameOver() {
                 this.state = GAME_STATE.GAME_OVER;
+                this.club.onEnd(); this.club.syncDifficulty();
                 this.activeEvent = null;
                 this.syncFireButtonVisibility();
                 this.updateBestScore();
@@ -953,7 +1058,7 @@
 
                 // Scroll ground during active/ready states
                 if (this.state !== GAME_STATE.GAME_OVER) {
-                    const speed = this.state === GAME_STATE.DYING ? 0.6 : 2.65;
+                    const speed = this.state === GAME_STATE.DYING ? 0.6 : this.rules.speed;
                     this.groundOffset = (this.groundOffset + speed * dt) % 24;
                 }
 
@@ -964,7 +1069,7 @@
                     p.y += p.vy * dt;
                     p.vy += 0.14 * dt;
                     p.life -= dt;
-                    p.alpha = Math.max(0, p.life / 30);
+                    p.alpha = Math.max(0, Math.min(1,p.life / 30));
                     if (p.life <= 0) this.particles.splice(i, 1);
                 }
 
@@ -987,7 +1092,7 @@
                 }
 
                 if (this.state === GAME_STATE.PLAYING) {
-                    const grav = this.activeEvent === 'ZERO_G' ? 0.24 : 0.38;
+                    const grav = this.activeEvent === 'ZERO_G' ? this.rules.gravity*.24/.38 : this.rules.gravity;
                     this.bird.vy = Math.min(10.5, this.bird.vy + grav * dt);
                     this.bird.y += this.bird.vy * dt;
                     this.bird.wingPhase += 0.28 * dt;
@@ -1011,15 +1116,15 @@
                     }
 
                     // Spawn & move pipes
-                    this.pipeSpawnTimer += 2.65 * dt;
-                    if (this.pipeSpawnTimer >= 178) {
-                        this.pipeSpawnTimer = 0;
+                    this.pipeSpawnTimer += this.rules.speed * dt;
+                    if (this.pipeSpawnTimer >= this.rules.spacing) {
+                        this.pipeSpawnTimer -= this.rules.spacing;
                         this.spawnPipe();
                     }
 
                     for (let i = this.pipes.length - 1; i >= 0; i--) {
                         const pipe = this.pipes[i];
-                        pipe.x -= 2.65 * dt;
+                        pipe.x -= this.rules.speed * dt;
                         pipe.pickupBob += 0.08 * dt;
 
                         // Check secret shotgun / SCAR pickup inside pipe gap
@@ -1053,10 +1158,12 @@
                         }
 
                         // Score point
-                        if (!pipe.passed && pipe.x + pipe.width < this.bird.x) {
+                        if (pipe.centered===undefined && pipe.x+pipe.width*.5<=this.bird.x) pipe.centered=Math.abs(this.bird.y-(pipe.topHeight+pipe.gapHeight*.5))<=22;
+                        if (!pipe.passed && pipe.x + pipe.width < this.bird.x-this.bird.radius+2) {
                             pipe.passed = true;
                             const pts = this.activeEvent === 'GOLDEN_RUSH' ? 2 : 1;
                             this.score += pts;
+                            this.club.onPipe(!!pipe.centered);
                             this.updateBestScore();
                             this.sound.playScore(pts > 1);
                         }
@@ -1208,14 +1315,19 @@
             }
 
             loop(timestamp) {
-                if (!this.lastTime) this.lastTime = timestamp;
-                const rawDt = (timestamp - this.lastTime) / 16.6667;
-                this.lastTime = timestamp;
-                const dt = Math.min(Math.max(rawDt, 0.1), 2.5);
-
-                this.update(dt);
-                this.render();
-
+                const rawDt=this.lastTime===null?1:Math.max(0,(timestamp-this.lastTime)/(1000/60));
+                this.lastTime=timestamp;
+                if(!this.club.opened && !document.hidden) {
+                    this.accumulator=Math.min(5,this.accumulator+rawDt);
+                    let steps=0;
+                    while(this.accumulator>=0.99999 && steps<5){this.update(1);this.accumulator=Math.max(0,this.accumulator-1);steps++;}
+                    if(steps || this.pausedFrame || !this.hasRendered){this.render();this.hasRendered=true;}
+                    this.pausedFrame=false;
+                } else {
+                    this.accumulator=0;
+                    if(!this.pausedFrame && !document.hidden){this.render();this.pausedFrame=true;}
+                }
+                if(!document.hidden)this.club.tick(timestamp);
                 requestAnimationFrame((t) => this.loop(t));
             }
 
@@ -1258,146 +1370,51 @@
                 }
 
                 this.drawEventBanner();
+                this.club.drawMission();
+                this.club.drawCircuit();
                 this.ctx.restore();
             }
 
+            buildLandscape(theme) {
+                const w=Math.ceil(this.viewWidth), h=PLAYFIELD_HEIGHT;
+                const night=theme==='night', gold=theme==='gold';
+                const canvas=(width,height)=>{const a=document.createElement('canvas');a.width=width;a.height=height;return a;};
+                const sky=canvas(w,h), c=sky.getContext('2d');
+                const grad=c.createLinearGradient(0,0,0,h);
+                const colors=night?['#080e24','#24385e','#746b99']:gold?['#d66b19','#f9b74f','#fff0ad']:['#248aa9','#6bcddc','#e4f7df'];
+                colors.forEach((v,i)=>grad.addColorStop(i*.5,v));c.fillStyle=grad;c.fillRect(0,0,w,h);
+                const sx=w*.76, sy=82, glow=c.createRadialGradient(sx,sy,8,sx,sy,78);
+                glow.addColorStop(0,night?'#e7eeff':'#fff9c1');glow.addColorStop(.35,night?'#a5c4ff55':'#ffe6a277');glow.addColorStop(1,'#ffffff00');c.fillStyle=glow;c.fillRect(sx-78,sy-78,156,156);
+                c.fillStyle=night?'#eff4ff':'#fff6b8';c.beginPath();c.arc(sx,sy,24,0,Math.PI*2);c.fill();
+                if(night){for(let i=0;i<65;i++){const x=(i*97+19)%w,y=12+(i*53)%230;c.fillStyle=i%5===0?'#d9edff':'#b0c5ec88';c.fillRect(x,y,i%5===0?2:1,i%5===0?2:1);}}
+                const cloud=canvas(800,150), cc=cloud.getContext('2d');
+                for(let i=-1;i<=5;i++){const k=(i+5)%5,x=35+i*160,y=33+(k*29)%65;for(const [dy,col] of [[5,night?'#98acc62a':'#83b8c453'],[0,night?'#d8e6ff35':'#fffdf4c9']]){cc.fillStyle=col;cc.beginPath();for(const [dx,yy,r] of [[0,7,17],[24,-3,25],[51,6,19],[70,12,12]]){cc.moveTo(x+dx+r,y+yy+dy);cc.arc(x+dx,y+yy+dy,r,0,Math.PI*2);}cc.fill();}}
+                const mountains=(width,base,color,shade,snow)=>{const a=canvas(width,h),m=a.getContext('2d'), step=width/6;for(let i=-1;i<=6;i++){const k=(i+6)%6,x=i*step,peak=h-base-(k*31%65);m.fillStyle=color;m.beginPath();m.moveTo(x-step*.1,h);m.lineTo(x+step*.5,peak);m.lineTo(x+step*1.1,h);m.fill();m.fillStyle=shade;m.beginPath();m.moveTo(x+step*.5,peak);m.lineTo(x+step*1.1,h);m.lineTo(x+step*.57,h);m.fill();if(snow){m.fillStyle=snow;m.beginPath();m.moveTo(x+step*.5,peak);m.lineTo(x+step*.66,peak+29);m.lineTo(x+step*.53,peak+24);m.lineTo(x+step*.46,peak+32);m.lineTo(x+step*.35,peak+27);m.fill();}}return a;};
+                const far=mountains(960,110,night?'#354965':gold?'#b77d67':'#92bfc7',night?'#293954':gold?'#99645d':'#7caab9',night?'#a8b8d2':'#eef8f3');
+                const near=mountains(720,63,night?'#223c50':gold?'#9b8760':'#569a9b',night?'#192e42':gold?'#887052':'#438484',null);
+                const city=canvas(576,h),b=city.getContext('2d');
+                for(let i=0;i<16;i++){const x=i*36,bh=45+(i*23)%66,y=h-bh;b.fillStyle=night?'#22314c':'#559b92';b.fillRect(x,y,31,bh);b.fillStyle=night?'#304666':'#75b8a5';b.fillRect(x,y,22,bh);b.fillStyle=night?'#54627b':'#3e817c';b.fillRect(x-1,y,33,4);if(i===0)b.fillRect(575,y,1,4);if(i%4===0){b.fillRect(x+14,y-11,2,11);b.fillStyle='#ffae78';b.fillRect(x+13,y-14,4,3);}for(let yy=y+11;yy<h-7;yy+=12)for(let xx=x+5;xx<x+25;xx+=10){b.fillStyle=night?((i+yy+xx)%3?'#e6bb6d':'#45546a'):'#d9eee0a0';b.fillRect(xx,yy,5,6);}}
+                const patterns=[cloud,far,near,city].map(a=>this.ctx.createPattern(a,'repeat-x'));
+                this.landscapes.set(theme,{theme,w,sky,cloud,far,near,city,patterns});
+            }
             drawClassicBackground() {
-                const ctx = this.ctx;
-                const w = this.viewWidth;
-
-                // Sky gradient (shifts warm gold during Golden Rush, deep starfield during Zero-G)
-                const skyGrad = ctx.createLinearGradient(0, 0, 0, PLAYFIELD_HEIGHT);
-                if (this.activeEvent === 'GOLDEN_RUSH') {
-                    skyGrad.addColorStop(0, '#ff8c00');
-                    skyGrad.addColorStop(0.5, '#ffd166');
-                    skyGrad.addColorStop(1, '#fff3b0');
-                } else if (this.activeEvent === 'ZERO_G') {
-                    skyGrad.addColorStop(0, '#070b14');
-                    skyGrad.addColorStop(0.55, '#162238');
-                    skyGrad.addColorStop(1, '#2a3f5f');
-                } else {
-                    skyGrad.addColorStop(0, '#38b2c2');
-                    skyGrad.addColorStop(0.62, '#86e3e8');
-                    skyGrad.addColorStop(1, '#dcfce7');
-                }
-                ctx.fillStyle = skyGrad;
-                ctx.fillRect(0, 0, w, PLAYFIELD_HEIGHT);
-
-                // Twinkling starfield during Zero-G mode
-                if (this.activeEvent === 'ZERO_G') {
-                    for (let i = 0; i < 28; i++) {
-                        const sx = ((i * 73 + Math.floor(this.frames * 0.15)) % Math.max(100, Math.floor(w)));
-                        const sy = 16 + ((i * 41) % (PLAYFIELD_HEIGHT - 120));
-                        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(this.frames * 0.06 + i));
-                        ctx.fillStyle = `rgba(255, 255, 255, ${twinkle.toFixed(2)})`;
-                        ctx.fillRect(sx, sy, i % 3 === 0 ? 3 : 2, i % 3 === 0 ? 3 : 2);
-                    }
-                }
-
-                // Sun or Moon with soft atmospheric halo
-                const sunX = w * 0.76;
-                const sunY = 82;
-                const haloGrad = ctx.createRadialGradient(sunX, sunY, 14, sunX, sunY, 54);
-                if (this.activeEvent === 'ZERO_G') {
-                    haloGrad.addColorStop(0, 'rgba(248, 250, 252, 0.95)');
-                    haloGrad.addColorStop(0.45, 'rgba(186, 230, 253, 0.25)');
-                    haloGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
-                } else {
-                    haloGrad.addColorStop(0, 'rgba(255, 250, 190, 0.95)');
-                    haloGrad.addColorStop(0.45, 'rgba(255, 214, 102, 0.32)');
-                    haloGrad.addColorStop(1, 'rgba(255, 214, 102, 0)');
-                }
-                ctx.fillStyle = haloGrad;
-                ctx.beginPath();
-                ctx.arc(sunX, sunY, 54, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = this.activeEvent === 'ZERO_G' ? '#f8fafc' : '#fff7ae';
-                ctx.beginPath();
-                ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Parallax clouds with shaded undersides
-                const cloudSpan = 160;
-                const cloudScroll = (this.frames * 0.35) % cloudSpan;
-                for (let x = -cloudSpan - cloudScroll; x < w + cloudSpan; x += cloudSpan) {
-                    const cy = 62 + ((Math.abs(Math.floor(x / cloudSpan)) * 29) % 58);
-                    ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
-                    ctx.beginPath();
-                    ctx.arc(x, cy + 3, 18, 0, Math.PI * 2);
-                    ctx.arc(x + 18, cy - 3, 22, 0, Math.PI * 2);
-                    ctx.arc(x + 38, cy + 3, 17, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-                    ctx.beginPath();
-                    ctx.arc(x, cy, 18, 0, Math.PI * 2);
-                    ctx.arc(x + 18, cy - 6, 22, 0, Math.PI * 2);
-                    ctx.arc(x + 38, cy, 17, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // Distant snow-capped mountain ridge
-                const ridgeW = 120;
-                const ridgeScroll = (this.frames * 0.25) % ridgeW;
-                for (let rx = -ridgeW - ridgeScroll; rx < w + ridgeW; rx += ridgeW) {
-                    const peakH = 74 + ((Math.abs(Math.floor((rx + ridgeScroll) / ridgeW)) * 19) % 28);
-                    const peakX = rx + ridgeW * 0.5;
-                    const peakY = PLAYFIELD_HEIGHT - peakH;
-
-                    ctx.fillStyle = this.activeEvent === 'ZERO_G' ? '#1e293b' : '#5899a8';
-                    ctx.beginPath();
-                    ctx.moveTo(rx - 10, PLAYFIELD_HEIGHT);
-                    ctx.lineTo(peakX, peakY);
-                    ctx.lineTo(rx + ridgeW + 10, PLAYFIELD_HEIGHT);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // Snow cap
-                    ctx.fillStyle = this.activeEvent === 'ZERO_G' ? '#94a3b8' : 'rgba(255, 255, 255, 0.78)';
-                    ctx.beginPath();
-                    ctx.moveTo(peakX - 18, peakY + 20);
-                    ctx.lineTo(peakX, peakY);
-                    ctx.lineTo(peakX + 18, peakY + 20);
-                    ctx.closePath();
-                    ctx.fill();
-                }
-
-                // Distant city skyline with blinking rooftop beacon
-                const bldgW = 36;
-                const bldgScroll = (this.frames * 0.6) % bldgW;
-                for (let i = -1; i < Math.ceil(w / bldgW) + 2; i++) {
-                    const bx = i * bldgW - bldgScroll;
-                    const idx = Math.abs(i + Math.floor(this.frames * 0.6 / bldgW));
-                    const bh = 55 + ((idx * 23) % 52);
-                    const by = PLAYFIELD_HEIGHT - bh;
-
-                    ctx.fillStyle = this.activeEvent === 'ZERO_G' ? '#1e293b' : '#65b8a6';
-                    ctx.fillRect(bx, by, bldgW - 4, bh);
-
-                    // Roof trim & occasional antenna beacon
-                    ctx.fillStyle = this.activeEvent === 'ZERO_G' ? '#334155' : '#4b9687';
-                    ctx.fillRect(bx - 1, by, bldgW - 2, 4);
-                    if (idx % 4 === 0) {
-                        ctx.fillStyle = '#475569';
-                        ctx.fillRect(bx + 14, by - 12, 2, 12);
-                        if (Math.floor(this.frames / 28) % 2 === 0) {
-                            ctx.fillStyle = '#ff4d4d';
-                            ctx.fillRect(bx + 13, by - 15, 4, 4);
-                        }
-                    }
-
-                    ctx.fillStyle = this.activeEvent === 'ZERO_G' ? '#fde047' : 'rgba(255,255,255,0.52)';
-                    for (let wy = by + 9; wy < PLAYFIELD_HEIGHT - 12; wy += 12) {
-                        ctx.fillRect(bx + 6, wy, 5, 6);
-                        ctx.fillRect(bx + 17, wy, 5, 6);
-                    }
-                }
+                const c=this.ctx,w=this.viewWidth,theme=this.activeEvent==='ZERO_G'?'night':this.activeEvent==='GOLDEN_RUSH'?'gold':'day';
+                if(!this.landscapes.has(theme))this.buildLandscape(theme);
+                const l=this.landscapes.get(theme);
+                c.save();c.imageSmoothingEnabled=true;
+                c.drawImage(l.sky,0,0,w,PLAYFIELD_HEIGHT);
+                const strip=(a,pattern,speed,y=0)=>{
+                    const offset=(this.frames*speed)%a.width;
+                    c.save();c.translate(-offset,y);c.fillStyle=pattern;c.fillRect(offset,0,w,a.height);c.restore();
+                };
+                strip(l.cloud,l.patterns[0],.18,12);strip(l.far,l.patterns[1],.22);strip(l.near,l.patterns[2],.37);strip(l.city,l.patterns[3],.60);
+                c.restore();
             }
 
             drawPipes() {
                 const ctx = this.ctx;
                 for (const pipe of this.pipes) {
+                    if(pipe.x+pipe.width<-4||pipe.x>this.viewWidth+4)continue;
                     const bodyGrad = ctx.createLinearGradient(pipe.x, 0, pipe.x + pipe.width, 0);
                     bodyGrad.addColorStop(0, '#4a7c1d');
                     bodyGrad.addColorStop(0.22, '#a8e854');
@@ -1503,8 +1520,15 @@
             }
 
             drawGround() {
-                const ctx = this.ctx;
-                const w = this.viewWidth;
+                if(!this.groundTile){
+                    const a=document.createElement('canvas');a.width=24;a.height=GROUND_HEIGHT;
+                    const c=a.getContext('2d');c.translate(0,-PLAYFIELD_HEIGHT);
+                    this.paintGround(c,24,0);this.groundTile=a;this.groundPattern=this.ctx.createPattern(a,'repeat-x');
+                }
+                const ctx=this.ctx;
+                ctx.save();ctx.translate(-this.groundOffset,PLAYFIELD_HEIGHT);ctx.fillStyle=this.groundPattern;ctx.fillRect(this.groundOffset,0,this.viewWidth,GROUND_HEIGHT);ctx.restore();
+            }
+            paintGround(ctx,w,offset) {
 
                 // Top grass strip
                 ctx.fillStyle = '#73bf2e';
@@ -1512,7 +1536,7 @@
 
                 // Diagonal chevron stripes
                 ctx.fillStyle = '#9ce659';
-                for (let x = -24 - this.groundOffset; x < w + 24; x += 24) {
+                for (let x = -24 - offset; x < w + 24; x += 24) {
                     ctx.beginPath();
                     ctx.moveTo(x, PLAYFIELD_HEIGHT + 18);
                     ctx.lineTo(x + 10, PLAYFIELD_HEIGHT);
@@ -1523,8 +1547,10 @@
                 }
 
                 // Dirt base
-                ctx.fillStyle = '#ded895';
-                ctx.fillRect(0, PLAYFIELD_HEIGHT + 18, w, GROUND_HEIGHT - 18);
+                ctx.fillStyle='#d5bd79';ctx.fillRect(0,PLAYFIELD_HEIGHT+18,w,GROUND_HEIGHT-18);
+                ctx.fillStyle='#b7985e';ctx.fillRect(0,PLAYFIELD_HEIGHT+29,w,3);ctx.fillRect(0,VIRTUAL_HEIGHT-9,w,9);
+                for(let x=-24-Math.floor(offset);x<w;x+=24){ctx.fillStyle='#e7d394';ctx.fillRect(x+3,PLAYFIELD_HEIGHT+45,9,3);ctx.fillStyle='#b7985e';ctx.fillRect(x+13,PLAYFIELD_HEIGHT+68,6,3);}
+                ctx.fillStyle='#b7ee65';ctx.fillRect(0,PLAYFIELD_HEIGHT+2,w,3);
                 ctx.strokeStyle = '#543847';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
@@ -1553,7 +1579,7 @@
                 ctx.rotate(this.bird.rotation);
 
                 // Tail feathers
-                ctx.fillStyle = this.activeEvent === 'GOLDEN_RUSH' ? '#f59e0b' : '#eab308';
+                ctx.fillStyle = this.activeEvent === 'GOLDEN_RUSH' ? '#f59e0b' : this.club.palette.tail;
                 ctx.beginPath();
                 ctx.moveTo(-13, -3);
                 ctx.lineTo(-21, -7);
@@ -1567,7 +1593,7 @@
                 ctx.stroke();
 
                 // Body
-                ctx.fillStyle = this.activeEvent === 'GOLDEN_RUSH' ? '#ffd700' : '#f8d838';
+                ctx.fillStyle = this.activeEvent === 'GOLDEN_RUSH' ? '#ffd700' : this.club.palette.body;
                 ctx.beginPath();
                 ctx.ellipse(0, 0, 16, 13, 0, 0, Math.PI * 2);
                 ctx.fill();
@@ -1576,6 +1602,7 @@
                 ctx.stroke();
 
                 // Belly highlight
+                ctx.fillStyle='rgba(255,255,255,.52)';ctx.beginPath();ctx.ellipse(-4,-7,7,2.4,-.23,0,Math.PI*2);ctx.fill();
                 ctx.fillStyle = '#fff5a8';
                 ctx.beginPath();
                 ctx.ellipse(-2, 4, 10, 6, 0, 0, Math.PI * 2);
@@ -1717,8 +1744,9 @@
                 ctx.font = '10px "Press Start 2P", monospace';
                 ctx.lineWidth = 4;
                 ctx.fillStyle = '#ffffff';
-                ctx.strokeText('TAP OR SPACE TO FLAP', cx, 148);
-                ctx.fillText('TAP OR SPACE TO FLAP', cx, 148);
+                ctx.strokeText('TAP OR SPACE TO FLAP', cx, 148,this.viewWidth-12);
+                ctx.fillText('TAP OR SPACE TO FLAP', cx, 148,this.viewWidth-12);
+                ctx.fillStyle='#ffe66d';ctx.strokeText(this.rules.label,cx,290);ctx.fillText(this.rules.label,cx,290);
 
                 if (this.bestScore > 0) {
                     ctx.fillStyle = '#ffe66d';
@@ -2242,6 +2270,185 @@
                 fctx.fillText(`RIFT ${pct}%  SCORE ${this.score}`, 160, 19);
 
                 this.ctx.drawImage(this.fnBuffer, 0, 0, this.viewWidth, VIRTUAL_HEIGHT);
+            }
+        }
+
+        class QuestClub {
+            constructor(game) {
+                this.game = game;
+                this.storageKey = 'flappy_neon_club_v1';
+                this.data = { total:0, bestRun:0, centered:0, runs:0, circuits:0, badges:[], skin:'classic' };
+                this.circuit=null;
+                try {
+                    const raw = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
+                    if (raw && typeof raw === 'object') {
+                        for (const k of ['total','bestRun','centered','runs','circuits']) if (Number.isSafeInteger(raw[k]) && raw[k]>=0) this.data[k]=raw[k];
+                        if (Array.isArray(raw.badges)) this.data.badges = [...new Set(raw.badges.filter(b=>['three','five','precision','timing'].includes(b)))];
+                        if (['classic','aqua','violet'].includes(raw.skin)) this.data.skin=raw.skin;
+                    }
+                } catch (_) {}
+                if (!this.unlocked) this.data.skin='classic';
+                if (this.data.skin==='violet' && !this.data.badges.includes('precision')) this.data.skin='classic';
+                this.runPipes=0;
+                this.mission=null;
+                this.opened=false;
+                this.skill=null;
+                this.$=id=>document.getElementById(id);
+                this.overlay=this.$('club-overlay');
+                this.panel=this.$('club-panel');
+                this.content=this.$('club-content');
+                this.$('questBtn').addEventListener('click',()=>this.open('quests'));
+                this.$('pauseBtn').addEventListener('click',()=>this.open('pause'));
+                this.$('difficultyBtn').addEventListener('click',()=>this.open('difficulty'));
+                this.syncDifficulty();
+                this.$('club-close').addEventListener('click',()=>this.close());
+                this.$('skill-stop').addEventListener('click',()=>this.stopSkill());
+                this.$('skill-back').addEventListener('click',()=>this.showClub());
+                this.overlay.addEventListener('keydown',e=>{
+                    if (e.code==='Escape') { e.preventDefault(); this.close(); }
+                    if (e.code==='Tab') {
+                        const buttons=[...this.panel.querySelectorAll('button:not(:disabled)')].filter(el=>el.getClientRects().length);
+                        if (!buttons.length) return;
+                        if (e.shiftKey && (document.activeElement===buttons[0] || document.activeElement===this.panel)) {e.preventDefault();buttons.at(-1).focus();}
+                        else if (!e.shiftKey && document.activeElement===buttons.at(-1)) {e.preventDefault();buttons[0].focus();}
+                    }
+                });
+                window.addEventListener('pagehide',()=>this.flushSave());
+                document.addEventListener('visibilitychange',()=>{if(document.hidden)this.flushSave();
+                    if (document.hidden && !this.opened && [GAME_STATE.PLAYING,GAME_STATE.DOOM,GAME_STATE.FORTNITE].includes(this.game.state)) this.open('pause');
+                });
+                this.refreshButton();
+                this.$('circuitBtn').addEventListener('click',()=>{this.startCircuit();this.$('circuitBtn').blur();});
+                this.syncCircuit();
+            }
+            startCircuit(){if(!this.unlocked||this.opened||this.circuit||![GAME_STATE.READY,GAME_STATE.PLAYING].includes(this.game.state))return;this.circuit={pipes:0,centered:0};this.syncCircuit();}
+            syncCircuit(){const b=this.$('circuitBtn');const label=this.circuit?'CIRCUIT ON':'CIRCUIT';b.hidden=!this.unlocked||![GAME_STATE.READY,GAME_STATE.PLAYING].includes(this.game.state);b.disabled=!!this.circuit;if(b.textContent!==label)b.textContent=label;}
+            drawCircuit(){if(!this.circuit||![GAME_STATE.READY,GAME_STATE.PLAYING].includes(this.game.state))return;const c=this.game.ctx,w=this.game.viewWidth,x=w/2,y=VIRTUAL_HEIGHT-62,m=this.circuit;c.save();c.fillStyle='#18273c';c.fillRect(x-82,y-17,164,34);c.strokeStyle='#52d9d4';c.strokeRect(x-82,y-17,164,34);c.translate(x-63,y);c.rotate(this.game.frames*.045);for(let i=0;i<5;i++){c.rotate(Math.PI*2/5);c.fillStyle=i<m.pipes?'#ffe177':'#467482';c.fillRect(4,-2,8,4);}c.restore();c.save();c.textAlign='left';c.font='7px "Press Start 2P", monospace';c.fillStyle='#d7fff4';c.fillText(`PIPES ${m.pipes}/5`,x-43,y-3);c.fillText(`CENTER ${Math.min(m.centered,2)}/2`,x-43,y+8);c.restore();}
+            get goals() { return [
+                {name:'First flight',desc:'Pass 5 classic pipes in one run.',value:this.data.bestRun,target:5},
+                {name:'Frequent flyer',desc:'Pass 20 classic pipes in total.',value:this.data.total,target:20},
+                {name:'Precision pilot',desc:'Pass 3 pipes within 22 pixels of the gap center.',value:this.data.centered,target:3}
+            ]; }
+            get completed() { return this.goals.filter(q=>q.value>=q.target).length; }
+            get unlocked() { return this.completed===3; }
+            get palette() { return ({classic:{body:'#f8d838',tail:'#eab308'},aqua:{body:'#5ce1e6',tail:'#269fa8'},violet:{body:'#c4a0ff',tail:'#8856c7'}})[this.data.skin] || {body:'#f8d838',tail:'#eab308'}; }
+            save() { if(this.saveTimer)return;this.saveTimer=setTimeout(()=>{this.saveTimer=null;this.flushSave();},100); }
+            flushSave(){try{localStorage.setItem(this.storageKey,JSON.stringify(this.data));}catch(_){}}
+            refreshButton() { const b=this.$('questBtn'),label=this.unlocked?'NEON CLUB':`QUESTS ${this.completed}/3`;if(b.textContent!==label)b.textContent=label;this.syncCircuit(); }
+            onStart() { this.runPipes=0; this.data.runs++; this.save(); }
+            onReset() { this.runPipes=0; this.mission=null; this.circuit=null; this.syncCircuit(); }
+            onEnd() { this.mission=null; this.circuit=null; this.syncCircuit(); this.save(); }
+            onPipe(centered) {
+                const before=this.completed;
+                this.runPipes++; this.data.total++; this.data.bestRun=Math.max(this.runPipes,this.data.bestRun);
+                if (centered) this.data.centered++;
+                if(this.circuit){this.circuit.pipes++;if(centered)this.circuit.centered++;if(this.circuit.pipes===5){const perfect=this.circuit.centered>=2;this.circuit=null;if(perfect){this.data.circuits++;this.game.showBanner('CIRCUIT COMPLETE!');this.game.sound.playScore(true);}else this.game.showBanner('CIRCUIT FINISHED');}this.syncCircuit();}
+                if (this.completed>before) this.game.showBanner(this.unlocked?'NEON CLUB UNLOCKED!':`QUEST COMPLETE! ${this.completed}/3`);
+                if (this.mission && (!this.mission.center || centered)) {
+                    this.mission.progress++;
+                    if (this.mission.progress>=this.mission.target) {
+                        const id=this.mission.id;
+                        this.mission=null;
+                        this.award(id);
+                        this.game.showBanner('FLIGHT CHALLENGE COMPLETE!');
+                        this.game.sound.playScore(true);
+                    }
+                }
+                this.save(); this.refreshButton();
+            }
+            award(id) { if (!this.data.badges.includes(id)) this.data.badges.push(id); this.save(); }
+            open(page) {
+                if (!this.opened) this.returnFocus=document.activeElement;
+                this.opened=true; this.overlay.hidden=false;
+                this.skill=null;
+                this.$('skill-zone').hidden=true; this.content.hidden=false;
+                this.$('club-status').textContent='';
+                if (page==='pause') this.showPause(); else if(page==='difficulty')this.showDifficulty(); else if (this.unlocked) this.showClub(); else this.showQuests();
+                this.panel.focus();
+            }
+            close() {
+                this.skill=null; this.opened=false; this.overlay.hidden=true;
+                this.game.lastTime=null;this.game.accumulator=0;
+                // Avoid keeping a menu button focused when Space should flap.
+                if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            }
+            setPage(title,html) { this.skill=null; this.$('skill-zone').hidden=true; this.content.hidden=false; this.$('club-title').textContent=title; this.content.innerHTML=html; this.$('club-status').textContent=''; }
+            bind(id,fn) { this.$(id)?.addEventListener('click',fn); }
+            syncDifficulty() {
+                const b=this.$('difficultyBtn');b.textContent=this.game.rules.label;
+                b.hidden=![GAME_STATE.READY,GAME_STATE.GAME_OVER].includes(this.game.state);
+            }
+            showDifficulty() {
+                const g=this.game,available=[GAME_STATE.READY,GAME_STATE.GAME_OVER].includes(g.state);
+                this.setPage('DIFFICULTY & GRAPHICS',`<p>${available?'Choose your next flight. Each difficulty has its own best score.':'Difficulty can only change between runs.'}</p>${Object.entries(DIFFICULTIES).map(([id,r])=>`<div class="quest-row"><div class="quest-name"><strong>${r.label}</strong><span>${id===g.difficulty?'ACTIVE':''}</span></div><p>Gap ${r.gap}px · Speed ${Math.round(r.speed*60)}px/s</p><button id="diff-${id}" ${!available?'disabled':''} ${id===g.difficulty?'class="gold"':''}>SELECT ${r.label}</button></div>`).join('')}<h2>GRAPHICS QUALITY</h2><p>Low reduces rendering resolution and particles. Auto balances quality and speed. High increases resolution.</p><div class="club-actions">${['low','auto','high'].map(id=>`<button id="quality-${id}" ${id===g.quality?'class="gold"':''}>${id.toUpperCase()}</button>`).join('')}</div><div class="club-actions"><button id="settings-return" class="gold">RETURN</button></div>`);
+                for(const id of Object.keys(DIFFICULTIES))this.bind('diff-'+id,()=>{if(g.setDifficulty(id))this.showDifficulty();});
+                for(const id of ['low','auto','high'])this.bind('quality-'+id,()=>{g.setQuality(id);this.showDifficulty();});
+                this.bind('settings-return',()=>this.close());
+            }
+            showPause() {
+                this.setPage('PAUSED',`<p>Take a break. Your flight is frozen.</p><div class="club-actions"><button class="gold" id="resume-game">RESUME</button><button id="open-quests">${this.unlocked?'NEON CLUB':'QUEST LOG'}</button><button id="open-settings">SETTINGS</button><button id="restart-game">RESTART</button></div>`);
+                this.bind('resume-game',()=>this.close()); this.bind('open-quests',()=>this.unlocked?this.showClub():this.showQuests());
+                this.bind('open-settings',()=>this.showDifficulty());
+                this.bind('restart-game',()=>{ this.game.resetToReady(); this.close(); });
+            }
+            showQuests() {
+                const rows=this.goals.map(q=>`<div class="quest-row ${q.value>=q.target?'done':''}"><div class="quest-name"><strong>${q.name}</strong><span>${Math.min(q.value,q.target)}/${q.target}</span></div><p>${q.desc}</p><div class="quest-bar"><span style="width:${Math.min(100,q.value/q.target*100)}%"></span></div></div>`).join('');
+                this.setPage('QUEST LOG',`<p>Complete all three quests to open the Neon Club.</p>${rows}<p>Progress saves on this device.</p><div class="club-actions">${this.unlocked?'<button id="quest-club" class="gold">ENTER CLUB</button>':''}<button id="quest-resume">RETURN TO GAME</button></div>`);
+                this.bind('quest-club',()=>this.showClub());this.bind('quest-resume',()=>this.close());
+            }
+            showClub() {
+                if (!this.unlocked) {this.showQuests();return;}
+                const available=[GAME_STATE.READY,GAME_STATE.PLAYING].includes(this.game.state);
+                const missions=[['three','3 PIPE SPRINT'],['five','5 PIPE MARATHON'],['precision','2 CENTER PASSES']];
+                this.setPage('NEON CLUB',`<p>★ UNLOCKED ★ &nbsp; Badges ${this.data.badges.length}/4</p><p>Free skill challenges. Pick one before takeoff or pause during flight. Earn permanent badges for completing them.</p><h2>FLIGHT CHALLENGES</h2>${this.mission?`<p>Active: ${this.mission.label} ${this.mission.progress}/${this.mission.target}</p>`:''}<div class="club-actions">${missions.map(([id,label])=>`<button id="mission-${id}" ${!available||this.mission?'disabled':''}>${label}${this.data.badges.includes(id)?' ✓':''}</button>`).join('')}</div>${!available?'<p>Return to classic flight to start a challenge.</p>':''}<h2>LIVE FLIGHT CIRCUIT</h2><p>Use CIRCUIT before takeoff or mid-flight. Pass five pipes with at least two centered passes. No pause required. Completed circuits: ${this.data.circuits}.</p><h2>SKILL ARCADE</h2><div class="club-actions"><button id="open-timing">NEON TIMING ${this.data.badges.includes('timing')?'✓':''}</button></div><h2>BIRD COLORS</h2><div class="club-actions"><button id="skin-classic">YELLOW${this.data.skin==='classic'?' ✓':''}</button><button id="skin-aqua">AQUA${this.data.skin==='aqua'?' ✓':''}</button><button id="skin-violet" ${this.data.badges.includes('precision')?'':'disabled'}>VIOLET${this.data.skin==='violet'?' ✓':''}</button></div><p>Violet unlocks with the precision badge.</p><h2>FLIGHT STATS</h2><p>Runs ${this.data.runs} · Pipes ${this.data.total} · Centered ${this.data.centered}</p><div class="club-actions"><button id="view-quests">QUESTS</button><button id="club-resume" class="gold">RETURN TO GAME</button></div>`);
+                for (const [id,label] of missions) this.bind('mission-'+id,()=>this.startMission(id,label));
+                for (const id of ['classic','aqua','violet']) this.bind('skin-'+id,()=>{this.data.skin=id;this.save();this.showClub();});
+                this.bind('open-timing',()=>this.startSkill());this.bind('view-quests',()=>this.showQuests());this.bind('club-resume',()=>this.close());
+            }
+            startMission(id,label) {
+                if (!this.unlocked||this.mission||![GAME_STATE.READY,GAME_STATE.PLAYING].includes(this.game.state)) return;
+                this.mission={id,label,progress:0,target:id==='three'?3:id==='five'?5:2,center:id==='precision'};
+                this.close();
+            }
+            drawMission() {
+                if (!this.mission || ![GAME_STATE.READY,GAME_STATE.PLAYING].includes(this.game.state)) return;
+                const c=this.game.ctx,w=this.game.viewWidth,m=this.mission;
+                c.save();c.font='8px "Press Start 2P", monospace';c.textAlign='center';
+                const txt=`${m.label} ${m.progress}/${m.target}`;const width=Math.min(w-12,c.measureText(txt).width+14);
+                c.fillStyle='#24253b';c.fillRect((w-width)/2,390,width,19);c.strokeStyle='#ffd166';c.strokeRect((w-width)/2,390,width,19);c.fillStyle='#fff3b0';c.fillText(txt,w/2,403,width-8);c.restore();
+            }
+            startSkill() {
+                if (!this.unlocked) return;
+                this.content.hidden=true;this.$('skill-zone').hidden=false;this.$('club-title').textContent='NEON TIMING';this.$('club-status').textContent='';
+                this.skill={attempt:0,hits:0,start:performance.now(),pos:0,done:false};
+                this.$('skill-stop').disabled=false;this.$('skill-stop').textContent='STOP';this.skillTarget();this.skillText();this.$('skill-stop').focus();
+            }
+            skillTarget() {
+                const x=[.24,.61,.39,.73,.47][this.skill.attempt] || .5;
+                this.skill.center=x;this.skill.half=.10;
+                this.$('skill-target').style.left=((x-.10)*100)+'%';this.$('skill-target').style.width='20%';
+            }
+            skillText() { const s=this.skill;this.$('skill-result').textContent=`Attempt ${Math.min(5,s.attempt+1)}/5 · Hits ${s.hits}`; }
+            tick(t) {
+                if (!this.skill || this.skill.done) return;
+                const s=this.skill;const x=((Math.max(0,t-s.start)/900)%2);s.pos=x<=1?x:2-x;
+                this.$('skill-marker').style.left=(s.pos*100)+'%';
+            }
+            stopSkill() {
+                const s=this.skill;if (!s||s.done)return;
+                this.tick(performance.now());
+                const hit=Math.abs(s.pos-s.center)<=s.half;if (hit) s.hits++;
+                s.attempt++;
+                if (s.attempt===5) {
+                    s.done=true;this.$('skill-stop').disabled=true;
+                    this.$('skill-result').textContent=`Finished: ${s.hits}/5 hits`;
+                    if (s.hits>=3) {this.award('timing');this.$('club-status').textContent='Timing badge earned!';}
+                    else this.$('club-status').textContent='Practice complete. Try again whenever you want.';
+                    this.$('skill-back').focus();return;
+                }
+                this.$('club-status').textContent=hit?'Nice timing!':'Outside the zone.';
+                s.start=performance.now();s.pos=0;this.skillTarget();this.skillText();
+                this.$('skill-marker').style.left='0%';
             }
         }
 
