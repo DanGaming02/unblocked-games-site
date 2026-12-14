@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Crystal Clicker</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #283548;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.45);
+      --gold: #fbbf24;
+      --purple: #a855f7;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: rgba(17, 24, 39, 0.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button.btn-small {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    button.btn-small:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    button.btn-danger:hover {
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #e2e8f0;
+    }
+
+    /* Left Panel: Crystal & Stats */
+    .clicker-area {
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+    }
+
+    .energy-display {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .energy-count {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-shadow: 0 0 18px var(--accent-glow);
+      word-break: break-all;
+    }
+
+    .energy-rate {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .surge-banner {
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.35));
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: none;
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.98); }
+      to { transform: scale(1.03); }
+    }
+
+    .crystal-wrapper {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      cursor: pointer;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+      pointer-events: none;
+    }
+
+    .ring-1 {
+      width: 220px;
+      height: 220px;
+      animation: spin 16s linear infinite;
+    }
+
+    .ring-2 {
+      width: 180px;
+      height: 180px;
+      border-color: rgba(168, 85, 247, 0.4);
+      animation: spinReverse 11s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    #crystal-btn {
+      width: 150px;
+      height: 150px;
+      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s;
+      filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.55));
+      z-index: 2;
+    }
+
+    #crystal-btn:hover {
+      transform: scale(1.05);
+      filter: drop-shadow(0 0 30px rgba(56, 189, 248, 0.8));
+    }
+
+    #crystal-btn:active {
+      transform: scale(0.92);
+    }
+
+    .stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    .stat-box {
+      background: rgba(30, 41, 59, 0.6);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .stat-val {
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text-main);
+    }
+
+    /* Floating click text */
+    .floating-text {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #38bdf8;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      animation: floatUp 0.9s ease-out forwards;
+      z-index: 999;
+    }
+
+    .floating-text.crit {
+      color: var(--gold);
+      font-size: 1.45rem;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-65px) scale(1.15); }
+    }
+
+    /* Golden Crystal Event */
+    #golden-crystal {
+      position: fixed;
+      width: 64px;
+      height: 64px;
+      cursor: pointer;
+      z-index: 500;
+      display: none;
+      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.9));
+      animation: goldenFloat 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes goldenFloat {
+      from { transform: translateY(0) rotate(-6deg) scale(1); }
+      to { transform: translateY(-12px) rotate(6deg) scale(1.08); }
+    }
+
+    /* Middle Panel: Generators */
+    .buy-modes {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #090d16;
+      border-color: var(--accent);
+    }
+
+    .scroll-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 640px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .scroll-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .scroll-list::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    .gen-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .gen-card:hover:not(.locked) {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .gen-card.locked {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .gen-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gen-icon {
+      font-size: 1.75rem;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 8px;
+    }
+
+    .gen-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .gen-prod {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .gen-right {
+      text-align: right;
+    }
+
+    .gen-owned {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .gen-cost {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 2px;
+    }
+
+    .gen-card.locked .gen-cost {
+      color: #f87171;
+    }
+
+    /* Right Panel: Tabs (Upgrades / Prestige / Achievements) */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    .upgrade-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .upgrade-card:hover:not(.locked) {
+      border-color: var(--purple);
+      background: var(--bg-card-hover);
+    }
+
+    .upgrade-card.locked {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .upgrade-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #e9d5ff;
+    }
+
+    .upgrade-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .upgrade-cost {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .upgrade-card.locked .upgrade-cost {
+      color: #f87171;
+    }
+
+    /* Prestige Box */
+    .prestige-box {
+      background: linear-gradient(145deg, rgba(88, 28, 135, 0.35), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .prestige-box h3 {
+      color: #d8b4fe;
+      margin-bottom: 8px;
+    }
+
+    .prestige-box p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .dark-matter-stat {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--purple);
+      margin-bottom: 12px;
+    }
+
+    .btn-prestige {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(90deg, #9333ea, #6366f1);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-prestige:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-prestige:hover:not(:disabled) {
+      filter: brightness(1.15);
+    }
+
+    /* Achievements */
+    .ach-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .ach-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--border);
+      opacity: 0.45;
+    }
+
+    .ach-item.unlocked {
+      opacity: 1;
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .ach-icon {
+      font-size: 1.4rem;
+    }
+
+    .ach-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .ach-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">⚡ QUANTUM CRYSTAL CLICKER</div>
+    <div class="header-controls">
+      <button class="btn-small" id="sound-toggle">🔊 Sound: ON</button>
+      <button class="btn-small" id="save-btn">💾 Save</button>
+      <button class="btn-small btn-danger" id="reset-btn">🗑️ Reset</button>
+    </div>
+  </header>
+
+  <!-- Golden Crystal Random Event -->
+  <div id="golden-crystal" title="Click for a Quantum Bonus!">
+    <svg viewBox="0 0 100 100" width="64" height="64">
+      <polygon points="50,5 85,35 72,90 28,90 15,35" fill="#fbbf24" stroke="#fef08a" stroke-width="4"/>
+      <polygon points="50,5 70,35 50,85 30,35" fill="#f59e0b" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <main>
+    <!-- Left Column: Crystal & Stats -->
+    <section class="panel clicker-area">
+      <div class="energy-display">
+        <div class="energy-count" id="energy-display">0</div>
+        <div class="energy-rate">
+          <span id="eps-display">0</span> Energy / sec &nbsp;•&nbsp;
+          <span id="epc-display">1</span> / click
+        </div>
+        <div class="surge-banner" id="surge-banner">🔥 7x QUANTUM SURGE ACTIVE (<span id="surge-timer">15</span>s)</div>
+      </div>
+
+      <div class="crystal-wrapper" id="crystal-wrapper">
+        <div class="orbit-ring ring-1"></div>
+        <div class="orbit-ring ring-2"></div>
+        <svg id="crystal-btn" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="cGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7dd3fc" />
+              <stop offset="50%" stop-color="#0284c7" />
+              <stop offset="100%" stop-color="#312e81" />
+            </linearGradient>
+            <linearGradient id="cGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.95" />
+            </linearGradient>
+          </defs>
+          <polygon points="100,10 165,65 140,185 60,185 35,65" fill="url(#cGrad1)" stroke="#bae6fd" stroke-width="3"/>
+          <polygon points="100,10 135,65 100,175 65,65" fill="url(#cGrad2)" opacity="0.75"/>
+          <polyline points="35,65 100,85 165,65" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.7"/>
+          <line x1="100" y1="10" x2="100" y2="185" stroke="#f0f9ff" stroke-width="1.5" opacity="0.6"/>
+        </svg>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Energy Earned</div>
+          <div class="stat-val" id="stat-total">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Manual Clicks</div>
+          <div class="stat-val" id="stat-clicks">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Dark Matter Bonus</div>
+          <div class="stat-val" id="stat-dm">+0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Crit Chance (5x)</div>
+          <div class="stat-val" id="stat-crit">5%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Middle Column: Generators -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>🏭 Quantum Generators</span>
+        <div class="buy-modes">
+          <button class="mode-btn active" data-mode="1">1x</button>
+          <button class="mode-btn" data-mode="10">10x</button>
+          <button class="mode-btn" data-mode="max">MAX</button>
+        </div>
+      </div>
+      <div class="scroll-list" id="generators-list"></div>
+    </section>
+
+    <!-- Right Column: Research, Prestige, Milestones -->
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="upgrades">🔬 Research</button>
+        <button class="tab-btn" data-tab="prestige">🌌 Prestige</button>
+        <button class="tab-btn" data-tab="achievements">🏆 Milestones</button>
+      </div>
+
+      <div class="tab-content active scroll-list" id="tab-upgrades"></div>
+
+      <div class="tab-content" id="tab-prestige">
+        <div class="prestige-box">
+          <h3>Collapse & Ascend</h3>
+          <p>
+            Reset your Energy, Generators, and Research to harvest <strong>Dark Matter</strong>.
+            Each unit of Dark Matter grants a permanent <strong>+10% boost</strong> to all energy production.
+          </p>
+          <div class="dark-matter-stat">
+            Current: <span id="dm-current">0</span> DM<br/>
+            <span style="font-size: 0.95rem; color: #a5b4fc;">
+              Claimable on Reset: +<span id="dm-claimable">0</span> DM
+            </span>
+          </div>
+          <button class="btn-prestige" id="prestige-btn" disabled>
+            Ascend for +0 Dark Matter
+          </button>
+        </div>
+      </div>
+
+      <div class="tab-content scroll-list" id="tab-achievements">
+        <div class="ach-grid" id="achievements-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast">Game Saved!</div>
+
+  <script>
+    // --- AUDIO SYNTHESIZER (Web Audio API) ---
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function playTone(freq, type = 'sine', duration = 0.08, vol = 0.08) {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // --- GAME DATA ---
+    const GENERATORS_DATA = [
+      { id: 'drone', name: 'Micro Harvester', icon: '🛸', baseCost: 15, baseEps: 0.5 },
+      { id: 'prism', name: 'Photon Prism', icon: '💎', baseCost: 100, baseEps: 4 },
+      { id: 'reactor', name: 'Isotope Core', icon: '⚛️', baseCost: 1100, baseEps: 32 },
+      { id: 'collider', name: 'Hadron Loop', icon: '🌀', baseCost: 12000, baseEps: 260 },
+      { id: 'nebula', name: 'Nebula Siphon', icon: '🌌', baseCost: 130000, baseEps: 1400 },
+      { id: 'singularity', name: 'Pocket Singularity', icon: '🕳️', baseCost: 1400000, baseEps: 7800 },
+      { id: 'dyson', name: 'Dyson Lattice', icon: '☀️', baseCost: 20000000, baseEps: 44000 },
+      { id: 'multiverse', name: 'Rift Extractor', icon: '🔮', baseCost: 330000000, baseEps: 260000 }
+    ];
+
+    const UPGRADES_DATA = [
+      { id: 'click1', name: 'Reinforced Gauntlet', desc: 'Doubles manual click power.', cost: 100, type: 'click', mult: 2, req: () => state.totalClicks >= 10 },
+      { id: 'drone1', name: 'Overclocked Rotors', desc: 'Micro Harvesters are 2x as efficient.', cost: 250, type: 'gen', target: 'drone', mult: 2, req: () => state.generators.drone >= 5 },
+      { id: 'click2', name: 'Resonance Beam', desc: 'Doubles manual click power.', cost: 1000, type: 'click', mult: 2, req: () => state.totalEnergy >= 500 },
+      { id: 'prism1', name: 'Refractive Coating', desc: 'Photon Prisms are 2x as efficient.', cost: 1500, type: 'gen', target: 'prism', mult: 2, req: () => state.generators.prism >= 5 },
+      { id: 'crit1', name: 'Quantum Precision', desc: 'Increases Critical Click chance by +5%.', cost: 5000, type: 'crit', add: 0.05, req: () => state.totalClicks >= 100 },
+      { id: 'reactor1', name: 'Heavy Water Cooling', desc: 'Isotope Cores are 2x as efficient.', cost: 15000, type: 'gen', target: 'reactor', mult: 2, req: () => state.generators.reactor >= 5 },
+      { id: 'click3', name: 'Zero-Point Tap', desc: 'Clicks gain +1% of your Energy/sec.', cost: 50000, type: 'clickEps', add: 0.01, req: () => state.totalEnergy >= 25000 },
+      { id: 'collider1', name: 'Superconducting Magnets', desc: 'Hadron Loops are 2x as efficient.', cost: 150000, type: 'gen', target: 'collider', mult: 2, req: () => state.generators.collider >= 5 },
+      { id: 'global1', name: 'Unified Field Theory', desc: 'All production increased by +25%.', cost: 1000000, type: 'global', mult: 1.25, req: () => state.totalEnergy >= 400000 },
+      { id: 'nebula1', name: 'Ionized Containment', desc: 'Nebula Siphons are 2x as efficient.', cost: 2000000, type: 'gen', target: 'nebula', mult: 2, req: () => state.generators.nebula >= 5 },
+      { id: 'global2', name: 'Chrono-Stabilizer', desc: 'All production increased by +50%.', cost: 50000000, type: 'global', mult: 1.5, req: () => state.totalEnergy >= 15000000 }
+    ];
+
+    const ACHIEVEMENTS_DATA = [
+      { id: 'a1', name: 'First Spark', desc: 'Click the crystal 1 time.', icon: '✨', check: () => state.totalClicks >= 1 },
+      { id: 'a2', name: 'Button Masher', desc: 'Click the crystal 250 times.', icon: '👆', check: () => state.totalClicks >= 250 },
+      { id: 'a3', name: 'Automation Begins', desc: 'Own your first generator.', icon: '🤖', check: () => totalOwnedGenerators() >= 1 },
+      { id: 'a4', name: 'Industrialist', desc: 'Own 50 total generators.', icon: '🏭', check: () => totalOwnedGenerators() >= 50 },
+      { id: 'a5', name: 'Kilowatt Club', desc: 'Accumulate 1,000 total energy.', icon: '🔋', check: () => state.totalEnergy >= 1000 },
+      { id: 'a6', name: 'Megawatt Mogul', desc: 'Accumulate 1,000,000 total energy.', icon: '⚡', check: () => state.totalEnergy >= 1000000 },
+      { id: 'a7', name: 'Beyond Reality', desc: 'Ascend and obtain Dark Matter.', icon: '🌌', check: () => state.darkMatter >= 1 }
+    ];
+
+    // --- STATE ---
+    let state = {
+      energy: 0,
+      totalEnergy: 0,
+      totalClicks: 0,
+      darkMatter: 0,
+      generators: {},
+      upgrades: [],
+      achievements: [],
+      lastSave: Date.now()
+    };
+
+    GENERATORS_DATA.forEach(g => state.generators[g.id] = 0);
+
+    let buyMode = 1;
+    let surgeTimeLeft = 0;
+
+    // --- NUMBER FORMATTING ---
+    const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+    function formatNum(num) {
+      if (num < 1000) return num % 1 === 0 ? num.toString() : num.toFixed(1);
+      const tier = Math.floor(Math.log10(num) / 3);
+      if (tier >= SUFFIXES.length) return num.toExponential(2);
+      const scaled = num / Math.pow(10, tier * 3);
+      return scaled.toFixed(2) + SUFFIXES[tier];
+    }
+
+    // --- CALCULATIONS ---
+    function getDarkMatterMultiplier() {
+      return 1 + state.darkMatter * 0.1;
+    }
+
+    function getGlobalMultiplier() {
+      let mult = getDarkMatterMultiplier();
+      UPGRADES_DATA.forEach(u => {
+        if (u.type === 'global' && state.upgrades.includes(u.id)) mult *= u.mult;
+      });
+      if (surgeTimeLeft > 0) mult *= 7;
+      return mult;
+    }
+
+    function getGeneratorEps(gen) {
+      const count = state.generators[gen.id] || 0;
+      if (count === 0) return 0;
+      let mult = 1;
+      UPGRADES_DATA.forEach(u => {
+        if (u.type === 'gen' && u.target === gen.id && state.upgrades.includes(u.id)) {
+          mult *= u.mult;
+        }
+      });
+      return count * gen.baseEps * mult * getGlobalMultiplier();
+    }
+
+    function getTotalEps() {
+      return GENERATORS_DATA.reduce((sum, g) => sum + getGeneratorEps(g), 0);
+    }
+
+    function getClickPower() {
+      let base = 1;
+      let epsBonus = 0;
+      UPGRADES_DATA.forEach(u => {
+        if (state.upgrades.includes(u.id)) {
+          if (u.type === 'click') base *= u.mult;
+          if (u.type === 'clickEps') epsBonus += u.add;
+        }
+      });
+      return (base + getTotalEps() * epsBonus) * getGlobalMultiplier();
+    }
+
+    function getCritChance() {
+      let chance = 0.05;
+      UPGRADES_DATA.forEach(u => {
+        if (u.type === 'crit' && state.upgrades.includes(u.id)) chance += u.add;
+      });
+      return chance;
+    }
+
+    function getBulkCost(gen, amount) {
+      const owned = state.generators[gen.id] || 0;
+      const r = 1.15;
+      return gen.baseCost * Math.pow(r, owned) * ((Math.pow(r, amount) - 1) / (r - 1));
+    }
+
+    function getMaxAffordable(gen) {
+      const owned = state.generators[gen.id] || 0;
+      const r = 1.15;
+      const firstCost = gen.baseCost * Math.pow(r, owned);
+      if (state.energy < firstCost) return 0;
+      return Math.floor(Math.log((state.energy * (r - 1)) / firstCost + 1) / Math.log(r));
+    }
+
+    function totalOwnedGenerators() {
+      return Object.values(state.generators).reduce((a, b) => a + b, 0);
+    }
+
+    function getClaimableDarkMatter() {
+      if (state.totalEnergy < 100000) return 0;
+      return Math.floor(Math.sqrt(state.totalEnergy / 100000));
+    }
+
+    // --- INTERACTIONS ---
+    const crystalWrapper = document.getElementById('crystal-wrapper');
+    crystalWrapper.addEventListener('click', (e) => {
+      const isCrit = Math.random() < getCritChance();
+      const gain = getClickPower() * (isCrit ? 5 : 1);
+
+      state.energy += gain;
+      state.totalEnergy += gain;
+      state.totalClicks += 1;
+
+      playTone(isCrit ? 680 : 440, isCrit ? 'triangle' : 'sine', 0.07, 0.09);
+      spawnFloatingText(e.clientX, e.clientY, `+${formatNum(gain)}${isCrit ? ' CRIT!' : ''}`, isCrit);
+      updateUI();
+    });
+
+    function spawnFloatingText(x, y, text, isCrit) {
+      const el = document.createElement('div');
+      el.className = 'floating-text' + (isCrit ? ' crit' : '');
+      el.textContent = text;
+      const offsetX = (Math.random() - 0.5) * 30;
+      el.style.left = `${x + offsetX}px`;
+      el.style.top = `${y - 15}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
+    function buyGenerator(genId) {
+      const gen = GENERATORS_DATA.find(g => g.id === genId);
+      const qty = buyMode === 'max' ? Math.max(1, getMaxAffordable(gen)) : buyMode;
+      const cost = getBulkCost(gen, qty);
+
+      if (state.energy >= cost) {
+        state.energy -= cost;
+        state.generators[genId] += qty;
+        playTone(520, 'triangle', 0.09, 0.08);
+        renderGenerators();
+        renderUpgrades();
+        updateUI();
+      }
+    }
+
+    function buyUpgrade(upgId) {
+      if (state.upgrades.includes(upgId)) return;
+      const upg = UPGRADES_DATA.find(u => u.id === upgId);
+      if (state.energy >= upg.cost) {
+        state.energy -= upg.cost;
+        state.upgrades.push(upgId);
+        playTone(760, 'sine', 0.14, 0.1);
+        renderUpgrades();
+        renderGenerators();
+        updateUI();
+      }
+    }
+
+    // Buy mode buttons
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        buyMode = btn.dataset.mode === 'max' ? 'max' : parseInt(btn.dataset.mode, 10);
+        renderGenerators();
+      });
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // Prestige
+    document.getElementById('prestige-btn').addEventListener('click', () => {
+      const claimable = getClaimableDarkMatter();
+      if (claimable <= 0) return;
+      if (!confirm(`Ascend now to gain +${claimable} Dark Matter? Your Energy, Generators, and Research will reset.`)) return;
+
+      state.darkMatter += claimable;
+      state.energy = 0;
+      state.totalEnergy = 0;
+      state.upgrades = [];
+      GENERATORS_DATA.forEach(g => state.generators[g.id] = 0);
+      surgeTimeLeft = 0;
+
+      playTone(300, 'sawtooth', 0.3, 0.12);
+      showToast(`🌌 Ascended! Gained +${claimable} Dark Matter.`);
+      renderAll();
+      saveGame();
+    });
+
+    // --- GOLDEN CRYSTAL RANDOM EVENT ---
+    const goldenEl = document.getElementById('golden-crystal');
+    function scheduleGoldenCrystal() {
+      const delay = 25000 + Math.random() * 35000;
+      setTimeout(() => {
+        goldenEl.style.left = `${10 + Math.random() * 80}vw`;
+        goldenEl.style.top = `${15 + Math.random() * 70}vh`;
+        goldenEl.style.display = 'block';
+
+        setTimeout(() => {
+          if (goldenEl.style.display === 'block') {
+            goldenEl.style.display = 'none';
+            scheduleGoldenCrystal();
+          }
+        }, 9000);
+      }, delay);
+    }
+
+    goldenEl.addEventListener('click', () => {
+      goldenEl.style.display = 'none';
+      playTone(880, 'sine', 0.25, 0.12);
+
+      if (Math.random() < 0.5) {
+        surgeTimeLeft = 15;
+        showToast('🔥 QUANTUM SURGE! 7x Production for 15 seconds!');
+      } else {
+        const bonus = Math.max(50, getTotalEps() * 30 + getClickPower() * 25);
+        state.energy += bonus;
+        state.totalEnergy += bonus;
+        showToast(`✨ Golden Crystal Bonus: +${formatNum(bonus)} Energy!`);
+      }
+      updateUI();
+      scheduleGoldenCrystal();
+    });
+
+    // --- RENDERING ---
+    function renderGenerators() {
+      const list = document.getElementById('generators-list');
+      list.innerHTML = '';
+
+      GENERATORS_DATA.forEach(gen => {
+        const qty = buyMode === 'max' ? Math.max(1, getMaxAffordable(gen)) : buyMode;
+        const cost = getBulkCost(gen, qty);
+        const canAfford = state.energy >= cost;
+        const owned = state.generators[gen.id] || 0;
+        const eps = getGeneratorEps(gen);
+
+        const card = document.createElement('div');
+        card.className = 'gen-card' + (canAfford ? '' : ' locked');
+        card.onclick = () => buyGenerator(gen.id);
+
+        card.innerHTML = `
+          <div class="gen-info">
+            <div class="gen-icon">${gen.icon}</div>
+            <div>
+              <div class="gen-name">${gen.name}</div>
+              <div class="gen-prod">Total: ${formatNum(eps)}/s (+${formatNum(gen.baseEps * getGlobalMultiplier())}/s ea)</div>
+            </div>
+          </div>
+          <div class="gen-right">
+            <div class="gen-owned">${owned}</div>
+            <div class="gen-cost">Buy ${qty}: ${formatNum(cost)}</div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderUpgrades() {
+      const container = document.getElementById('tab-upgrades');
+      container.innerHTML = '';
+
+      const available = UPGRADES_DATA.filter(u => !state.upgrades.includes(u.id) && u.req());
+
+      if (available.length === 0) {
+        container.innerHTML = `<div style="color: var(--text-muted); text-align:center; padding: 24px; font-size: 0.9rem;">
+          No new research available right now. Keep harvesting energy to unlock breakthroughs!
+        </div>`;
+        return;
+      }
+
+      available.forEach(u => {
+        const canAfford = state.energy >= u.cost;
+        const card = document.createElement('div');
+        card.className = 'upgrade-card' + (canAfford ? '' : ' locked');
+        card.onclick = () => buyUpgrade(u.id);
+
+        card.innerHTML = `
+          <div>
+            <div class="upgrade-title">${u.name}</div>
+            <div class="upgrade-desc">${u.desc}</div>
+          </div>
+          <div class="upgrade-cost">${formatNum(u.cost)}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderAchievements() {
+      const list = document.getElementById('achievements-list');
+      list.innerHTML = '';
+
+      ACHIEVEMENTS_DATA.forEach(a => {
+        const unlocked = state.achievements.includes(a.id);
+        const item = document.createElement('div');
+        item.className = 'ach-item' + (unlocked ? ' unlocked' : '');
+        item.innerHTML = `
+          <div class="ach-icon">${unlocked ? a.icon : '🔒'}</div>
+          <div>
+            <div class="ach-name">${a.name}</div>
+            <div class="ach-desc">${a.desc}</div>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function checkAchievements() {
+      let changed = false;
+      ACHIEVEMENTS_DATA.forEach(a => {
+        if (!state.achievements.includes(a.id) && a.check()) {
+          state.achievements.push(a.id);
+          showToast(`🏆 Milestone Unlocked: ${a.name}`);
+          playTone(620, 'triangle', 0.2, 0.1);
+          changed = true;
+        }
+      });
+      if (changed) renderAchievements();
+    }
+
+    function updateUI() {
+      document.getElementById('energy-display').textContent = formatNum(Math.floor(state.energy));
+      document.getElementById('eps-display').textContent = formatNum(getTotalEps());
+      document.getElementById('epc-display').textContent = formatNum(getClickPower());
+
+      document.getElementById('stat-total').textContent = formatNum(Math.floor(state.totalEnergy));
+      document.getElementById('stat-clicks').textContent = formatNum(state.totalClicks);
+      document.getElementById('stat-dm').textContent = `+${state.darkMatter * 10}%`;
+      document.getElementById('stat-crit').textContent = `${Math.round(getCritChance() * 100)}%`;
+
+      // Surge UI
+      const surgeBanner = document.getElementById('surge-banner');
+      if (surgeTimeLeft > 0) {
+        surgeBanner.style.display = 'inline-block';
+        document.getElementById('surge-timer').textContent = Math.ceil(surgeTimeLeft);
+      } else {
+        surgeBanner.style.display = 'none';
+      }
+
+      // Prestige UI
+      const claimable = getClaimableDarkMatter();
+      document.getElementById('dm-current').textContent = state.darkMatter;
+      document.getElementById('dm-claimable').textContent = claimable;
+      const pBtn = document.getElementById('prestige-btn');
+      pBtn.disabled = claimable <= 0;
+      pBtn.textContent = claimable > 0
+        ? `Ascend for +${claimable} Dark Matter`
+        : `Requires 100K Total Energy to Ascend`;
+
+      // Update affordable highlights without full DOM rebuild
+      const genCards = document.querySelectorAll('.gen-card');
+      GENERATORS_DATA.forEach((gen, idx) => {
+        if (!genCards[idx]) return;
+        const qty = buyMode === 'max' ? Math.max(1, getMaxAffordable(gen)) : buyMode;
+        const cost = getBulkCost(gen, qty);
+        genCards[idx].classList.toggle('locked', state.energy < cost);
+        if (buyMode === 'max') {
+          genCards[idx].querySelector('.gen-cost').textContent = `Buy ${qty}: ${formatNum(cost)}`;
+        }
+      });
+
+      const availableUpgrades = UPGRADES_DATA.filter(u => !state.upgrades.includes(u.id) && u.req());
+      const upgCards = document.querySelectorAll('.upgrade-card');
+      if (availableUpgrades.length !== upgCards.length) {
+        renderUpgrades();
+      } else {
+        availableUpgrades.forEach((u, idx) => {
+          if (upgCards[idx]) {
+            upgCards[idx].classList.toggle('locked', state.energy < u.cost);
+          }
+        });
+      }
+    }
+
+    function renderAll() {
+      renderGenerators();
+      renderUpgrades();
+      renderAchievements();
+      updateUI();
+    }
+
+    // --- SAVE / LOAD ---
+    const SAVE_KEY = 'quantum_crystal_clicker_v1';
+
+    function saveGame() {
+      state.lastSave = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      showToast('💾 Progress Saved');
+    }
+
+    function loadGame() {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+        GENERATORS_DATA.forEach(g => {
+          if (typeof state.generators[g.id] !== 'number') state.generators[g.id] = 0;
+        });
+
+        // Offline earnings (up to 4 hours at 50% efficiency)
+        const elapsedSec = Math.min(14400, (Date.now() - state.lastSave) / 1000);
+        if (elapsedSec > 10) {
+          const offlineGain = getTotalEps() * elapsedSec * 0.5;
+          if (offlineGain > 1) {
+            state.energy += offlineGain;
+            state.totalEnergy += offlineGain;
+            setTimeout(() => showToast(`🌙 Offline Harvest: +${formatNum(offlineGain)} Energy`), 600);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load save:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // Header buttons
+    document.getElementById('sound-toggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+    });
+
+    document.getElementById('save-btn').addEventListener('click', saveGame);
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (confirm('Are you sure you want to wipe all save data?')) {
+        localStorage.removeItem(SAVE_KEY);
+        location.reload();
+      }
+    });
+
+    // --- MAIN GAME LOOP ---
+    let lastTick = performance.now();
+    function gameLoop(now) {
+      const dt = (now - lastTick) / 1000;
+      lastTick = now;
+
+      if (surgeTimeLeft > 0) {
+        surgeTimeLeft = Math.max(0, surgeTimeLeft - dt);
+      }
+
+      const gained = getTotalEps() * dt;
+      if (gained > 0) {
+        state.energy += gained;
+        state.totalEnergy += gained;
+      }
+
+      checkAchievements();
+      updateUI();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Init
+    loadGame();
+    renderAll();
+    scheduleGoldenCrystal();
+    setInterval(saveGame, 30000);
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
