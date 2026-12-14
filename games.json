@@ -160,5 +160,11 @@
     "type": "html",
     "path": "games/Floppy.html",
     "thumbnail": "default-thumbnail.jpg"
+  },
+  {
+    "name": "Quantum Clicker 3,16793",
+    "type": "html",
+    "path": "games/Quantum Clicker 3,16793.html",
+    "thumbnail": "default-thumbnail.jpg"
   }
 ]
