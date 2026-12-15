@@ -91,15 +91,15 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 1.15fr 1fr;
+      grid-template-columns: 1fr 1.15fr 1.15fr;
       gap: 16px;
       padding: 16px;
-      max-width: 1440px;
+      max-width: 1500px;
       width: 100%;
       margin: 0 auto;
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1100px) {
       main {
         grid-template-columns: 1fr;
       }
@@ -412,24 +412,25 @@
       color: #f87171;
     }
 
-    /* Right Panel: Tabs (Upgrades / Prestige / Achievements) */
+    /* Right Panel: Tabs (Click Power / Research / Prestige / Milestones) */
     .tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-bottom: 14px;
     }
 
     .tab-btn {
-      flex: 1;
-      padding: 8px;
+      padding: 8px 4px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-muted);
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       cursor: pointer;
       transition: 0.15s;
+      text-align: center;
     }
 
     .tab-btn.active {
@@ -448,6 +449,103 @@
       display: flex;
     }
 
+    /* Click Upgrade Cards */
+    .click-upg-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .click-upg-card:hover:not(.locked):not(.maxed) {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .click-upg-card.locked {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .click-upg-card.maxed {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.08);
+      cursor: default;
+    }
+
+    .click-upg-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .click-upg-icon {
+      font-size: 1.5rem;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .click-upg-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lvl-badge {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .click-upg-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .click-upg-effect {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .click-upg-cost {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--green);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .click-upg-card.locked .click-upg-cost {
+      color: #f87171;
+    }
+
+    .click-upg-card.maxed .click-upg-cost {
+      color: var(--gold);
+    }
+
+    /* Research Cards */
     .upgrade-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -674,8 +772,8 @@
           <div class="stat-val" id="stat-dm">+0%</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Crit Chance (5x)</div>
-          <div class="stat-val" id="stat-crit">5%</div>
+          <div class="stat-label">Crit Chance / Mult</div>
+          <div class="stat-val" id="stat-crit">5% (5x)</div>
         </div>
       </div>
     </section>
@@ -693,21 +791,27 @@
       <div class="scroll-list" id="generators-list"></div>
     </section>
 
-    <!-- Right Column: Research, Prestige, Milestones -->
+    <!-- Right Column: Click Power, Research, Prestige, Milestones -->
     <section class="panel">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="upgrades">🔬 Research</button>
+        <button class="tab-btn active" data-tab="clickers">👆 Click Power</button>
+        <button class="tab-btn" data-tab="upgrades">🔬 Research</button>
         <button class="tab-btn" data-tab="prestige">🌌 Prestige</button>
         <button class="tab-btn" data-tab="achievements">🏆 Milestones</button>
       </div>
 
-      <div class="tab-content active scroll-list" id="tab-upgrades"></div>
+      <!-- New Click Power Upgrade Menu -->
+      <div class="tab-content active scroll-list" id="tab-clickers"></div>
 
+      <!-- Research Tab -->
+      <div class="tab-content scroll-list" id="tab-upgrades"></div>
+
+      <!-- Prestige Tab -->
       <div class="tab-content" id="tab-prestige">
         <div class="prestige-box">
           <h3>Collapse & Ascend</h3>
           <p>
-            Reset your Energy, Generators, and Research to harvest <strong>Dark Matter</strong>.
+            Reset your Energy, Click Upgrades, Generators, and Research to harvest <strong>Dark Matter</strong>.
             Each unit of Dark Matter grants a permanent <strong>+10% boost</strong> to all energy production.
           </p>
           <div class="dark-matter-stat">
@@ -722,6 +826,7 @@
         </div>
       </div>
 
+      <!-- Milestones Tab -->
       <div class="tab-content scroll-list" id="tab-achievements">
         <div class="ach-grid" id="achievements-list"></div>
       </div>
@@ -766,6 +871,59 @@
       { id: 'multiverse', name: 'Rift Extractor', icon: '🔮', baseCost: 330000000, baseEps: 260000 }
     ];
 
+    const CLICK_UPGRADES_DATA = [
+      {
+        id: 'baseTap',
+        name: 'Plasma Strike',
+        icon: '⚡',
+        desc: 'Increases base Energy per click by +1 per level.',
+        baseCost: 10,
+        costMult: 1.35,
+        maxLevel: Infinity,
+        getEffectText: (lvl) => `Current Bonus: +${formatNum(lvl)} Base Click Power`
+      },
+      {
+        id: 'clickAmp',
+        name: 'Kinetic Amplifier',
+        icon: '🧤',
+        desc: 'Multiplies total click power by +25% per level.',
+        baseCost: 75,
+        costMult: 1.65,
+        maxLevel: Infinity,
+        getEffectText: (lvl) => `Current Multiplier: ${(1 + lvl * 0.25).toFixed(2)}x`
+      },
+      {
+        id: 'epsSynergy',
+        name: 'Harmonic Conduit',
+        icon: '🔗',
+        desc: 'Adds +0.5% of your Energy/sec to every click.',
+        baseCost: 500,
+        costMult: 1.85,
+        maxLevel: 40,
+        getEffectText: (lvl) => `Current Synergy: +${(lvl * 0.5).toFixed(1)}% of EPS`
+      },
+      {
+        id: 'critRate',
+        name: 'Quantum Focus',
+        icon: '🎯',
+        desc: 'Increases Critical Click chance by +2% per level.',
+        baseCost: 350,
+        costMult: 1.9,
+        maxLevel: 25,
+        getEffectText: (lvl) => `Current Crit Chance: +${lvl * 2}%`
+      },
+      {
+        id: 'critPower',
+        name: 'Supernova Overload',
+        icon: '💥',
+        desc: 'Increases Critical Click multiplier by +1.5x per level.',
+        baseCost: 1200,
+        costMult: 2.1,
+        maxLevel: 30,
+        getEffectText: (lvl) => `Current Crit Bonus: +${(lvl * 1.5).toFixed(1)}x`
+      }
+    ];
+
     const UPGRADES_DATA = [
       { id: 'click1', name: 'Reinforced Gauntlet', desc: 'Doubles manual click power.', cost: 100, type: 'click', mult: 2, req: () => state.totalClicks >= 10 },
       { id: 'drone1', name: 'Overclocked Rotors', desc: 'Micro Harvesters are 2x as efficient.', cost: 250, type: 'gen', target: 'drone', mult: 2, req: () => state.generators.drone >= 5 },
@@ -797,12 +955,14 @@
       totalClicks: 0,
       darkMatter: 0,
       generators: {},
+      clickUpgrades: {},
       upgrades: [],
       achievements: [],
       lastSave: Date.now()
     };
 
     GENERATORS_DATA.forEach(g => state.generators[g.id] = 0);
+    CLICK_UPGRADES_DATA.forEach(c => state.clickUpgrades[c.id] = 0);
 
     let buyMode = 1;
     let surgeTimeLeft = 0;
@@ -847,24 +1007,38 @@
       return GENERATORS_DATA.reduce((sum, g) => sum + getGeneratorEps(g), 0);
     }
 
+    function getClickUpgradeCost(upg) {
+      const lvl = state.clickUpgrades[upg.id] || 0;
+      return Math.floor(upg.baseCost * Math.pow(upg.costMult, lvl));
+    }
+
     function getClickPower() {
-      let base = 1;
-      let epsBonus = 0;
+      const baseBonus = state.clickUpgrades.baseTap || 0;
+      const ampMult = 1 + (state.clickUpgrades.clickAmp || 0) * 0.25;
+      let epsBonus = (state.clickUpgrades.epsSynergy || 0) * 0.005;
+
+      let base = (1 + baseBonus) * ampMult;
+
       UPGRADES_DATA.forEach(u => {
         if (state.upgrades.includes(u.id)) {
           if (u.type === 'click') base *= u.mult;
           if (u.type === 'clickEps') epsBonus += u.add;
         }
       });
+
       return (base + getTotalEps() * epsBonus) * getGlobalMultiplier();
     }
 
     function getCritChance() {
-      let chance = 0.05;
+      let chance = 0.05 + (state.clickUpgrades.critRate || 0) * 0.02;
       UPGRADES_DATA.forEach(u => {
         if (u.type === 'crit' && state.upgrades.includes(u.id)) chance += u.add;
       });
-      return chance;
+      return Math.min(1, chance);
+    }
+
+    function getCritMultiplier() {
+      return 5 + (state.clickUpgrades.critPower || 0) * 1.5;
     }
 
     function getBulkCost(gen, amount) {
@@ -894,14 +1068,15 @@
     const crystalWrapper = document.getElementById('crystal-wrapper');
     crystalWrapper.addEventListener('click', (e) => {
       const isCrit = Math.random() < getCritChance();
-      const gain = getClickPower() * (isCrit ? 5 : 1);
+      const critMult = getCritMultiplier();
+      const gain = getClickPower() * (isCrit ? critMult : 1);
 
       state.energy += gain;
       state.totalEnergy += gain;
       state.totalClicks += 1;
 
       playTone(isCrit ? 680 : 440, isCrit ? 'triangle' : 'sine', 0.07, 0.09);
-      spawnFloatingText(e.clientX, e.clientY, `+${formatNum(gain)}${isCrit ? ' CRIT!' : ''}`, isCrit);
+      spawnFloatingText(e.clientX, e.clientY, `+${formatNum(gain)}${isCrit ? ` CRIT (${critMult}x)!` : ''}`, isCrit);
       updateUI();
     });
 
@@ -927,6 +1102,21 @@
         playTone(520, 'triangle', 0.09, 0.08);
         renderGenerators();
         renderUpgrades();
+        updateUI();
+      }
+    }
+
+    function buyClickUpgrade(upgId) {
+      const upg = CLICK_UPGRADES_DATA.find(u => u.id === upgId);
+      const lvl = state.clickUpgrades[upgId] || 0;
+      if (lvl >= upg.maxLevel) return;
+
+      const cost = getClickUpgradeCost(upg);
+      if (state.energy >= cost) {
+        state.energy -= cost;
+        state.clickUpgrades[upgId] = lvl + 1;
+        playTone(640, 'triangle', 0.1, 0.09);
+        renderClickUpgrades();
         updateUI();
       }
     }
@@ -968,13 +1158,14 @@
     document.getElementById('prestige-btn').addEventListener('click', () => {
       const claimable = getClaimableDarkMatter();
       if (claimable <= 0) return;
-      if (!confirm(`Ascend now to gain +${claimable} Dark Matter? Your Energy, Generators, and Research will reset.`)) return;
+      if (!confirm(`Ascend now to gain +${claimable} Dark Matter? Your Energy, Click Upgrades, Generators, and Research will reset.`)) return;
 
       state.darkMatter += claimable;
       state.energy = 0;
       state.totalEnergy = 0;
       state.upgrades = [];
       GENERATORS_DATA.forEach(g => state.generators[g.id] = 0);
+      CLICK_UPGRADES_DATA.forEach(c => state.clickUpgrades[c.id] = 0);
       surgeTimeLeft = 0;
 
       playTone(300, 'sawtooth', 0.3, 0.12);
@@ -1051,6 +1242,42 @@
       });
     }
 
+    function renderClickUpgrades() {
+      const container = document.getElementById('tab-clickers');
+      container.innerHTML = '';
+
+      CLICK_UPGRADES_DATA.forEach(u => {
+        const lvl = state.clickUpgrades[u.id] || 0;
+        const isMaxed = lvl >= u.maxLevel;
+        const cost = getClickUpgradeCost(u);
+        const canAfford = !isMaxed && state.energy >= cost;
+
+        const card = document.createElement('div');
+        card.className = 'click-upg-card' + (isMaxed ? ' maxed' : (canAfford ? '' : ' locked'));
+        card.onclick = () => buyClickUpgrade(u.id);
+
+        const maxText = u.maxLevel === Infinity ? `Lv. ${lvl}` : `Lv. ${lvl}/${u.maxLevel}`;
+
+        card.innerHTML = `
+          <div class="click-upg-left">
+            <div class="click-upg-icon">${u.icon}</div>
+            <div>
+              <div class="click-upg-title">
+                <span>${u.name}</span>
+                <span class="lvl-badge">${maxText}</span>
+              </div>
+              <div class="click-upg-desc">${u.desc}</div>
+              <div class="click-upg-effect">${u.getEffectText(lvl)}</div>
+            </div>
+          </div>
+          <div class="click-upg-cost">
+            ${isMaxed ? 'MAXED' : formatNum(cost)}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
     function renderUpgrades() {
       const container = document.getElementById('tab-upgrades');
       container.innerHTML = '';
@@ -1121,7 +1348,7 @@
       document.getElementById('stat-total').textContent = formatNum(Math.floor(state.totalEnergy));
       document.getElementById('stat-clicks').textContent = formatNum(state.totalClicks);
       document.getElementById('stat-dm').textContent = `+${state.darkMatter * 10}%`;
-      document.getElementById('stat-crit').textContent = `${Math.round(getCritChance() * 100)}%`;
+      document.getElementById('stat-crit').textContent = `${Math.round(getCritChance() * 100)}% (${getCritMultiplier().toFixed(1)}x)`;
 
       // Surge UI
       const surgeBanner = document.getElementById('surge-banner');
@@ -1142,7 +1369,7 @@
         ? `Ascend for +${claimable} Dark Matter`
         : `Requires 100K Total Energy to Ascend`;
 
-      // Update affordable highlights without full DOM rebuild
+      // Update affordable highlights for Generators
       const genCards = document.querySelectorAll('.gen-card');
       GENERATORS_DATA.forEach((gen, idx) => {
         if (!genCards[idx]) return;
@@ -1154,6 +1381,18 @@
         }
       });
 
+      // Update affordable highlights for Click Power upgrades
+      const clickCards = document.querySelectorAll('.click-upg-card');
+      CLICK_UPGRADES_DATA.forEach((u, idx) => {
+        if (!clickCards[idx]) return;
+        const lvl = state.clickUpgrades[u.id] || 0;
+        if (lvl < u.maxLevel) {
+          const cost = getClickUpgradeCost(u);
+          clickCards[idx].classList.toggle('locked', state.energy < cost);
+        }
+      });
+
+      // Update Research tab
       const availableUpgrades = UPGRADES_DATA.filter(u => !state.upgrades.includes(u.id) && u.req());
       const upgCards = document.querySelectorAll('.upgrade-card');
       if (availableUpgrades.length !== upgCards.length) {
@@ -1169,13 +1408,14 @@
 
     function renderAll() {
       renderGenerators();
+      renderClickUpgrades();
       renderUpgrades();
       renderAchievements();
       updateUI();
     }
 
     // --- SAVE / LOAD ---
-    const SAVE_KEY = 'quantum_crystal_clicker_v1';
+    const SAVE_KEY = 'quantum_crystal_clicker_v2';
 
     function saveGame() {
       state.lastSave = Date.now();
@@ -1184,13 +1424,17 @@
     }
 
     function loadGame() {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('quantum_crystal_clicker_v1');
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
         state = { ...state, ...parsed };
+        if (!state.clickUpgrades) state.clickUpgrades = {};
         GENERATORS_DATA.forEach(g => {
           if (typeof state.generators[g.id] !== 'number') state.generators[g.id] = 0;
+        });
+        CLICK_UPGRADES_DATA.forEach(c => {
+          if (typeof state.clickUpgrades[c.id] !== 'number') state.clickUpgrades[c.id] = 0;
         });
 
         // Offline earnings (up to 4 hours at 50% efficiency)
@@ -1227,6 +1471,7 @@
     document.getElementById('reset-btn').addEventListener('click', () => {
       if (confirm('Are you sure you want to wipe all save data?')) {
         localStorage.removeItem(SAVE_KEY);
+        localStorage.removeItem('quantum_crystal_clicker_v1');
         location.reload();
       }
     });
