@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quantum Crystal Clicker</title>
+  <title>Quantum Crystal Clicker — 3D Edition</title>
   <style>
     :root {
-      --bg-dark: #090d16;
-      --bg-panel: #111827;
-      --bg-card: #1e293b;
-      --bg-card-hover: #283548;
+      --bg-dark: #060913;
+      --bg-panel: rgba(13, 19, 34, 0.78);
+      --bg-card: rgba(24, 34, 56, 0.85);
+      --bg-card-hover: rgba(36, 50, 80, 0.95);
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.45);
+      --accent-2: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.5);
       --gold: #fbbf24;
-      --purple: #a855f7;
-      --green: #22c55e;
-      --red: #ef4444;
+      --purple: #c084fc;
+      --green: #34d399;
+      --red: #f87171;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --border: #334155;
+      --border: rgba(71, 85, 105, 0.55);
     }
 
     * {
@@ -30,12 +31,23 @@
 
     body {
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at top, #131c31 0%, var(--bg-dark) 75%);
+      background: var(--bg-dark);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Background Canvas */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
     }
 
     /* Header */
@@ -44,19 +56,37 @@
       justify-content: space-between;
       align-items: center;
       padding: 12px 24px;
-      background: rgba(17, 24, 39, 0.9);
+      background: rgba(10, 15, 28, 0.85);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      z-index: 10;
+      backdrop-filter: blur(12px);
+      z-index: 20;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
 
     .logo {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #e879f9);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-3d {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      -webkit-text-fill-color: var(--accent);
+      display: none;
+    }
+
+    body.mode-3d .badge-3d {
+      display: inline-block;
     }
 
     .header-controls {
@@ -69,22 +99,26 @@
       background: var(--bg-card);
       color: var(--text-main);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 0.85rem;
       font-weight: 600;
-      transition: all 0.15s ease;
+      transition: all 0.18s ease;
+      backdrop-filter: blur(6px);
     }
 
     button.btn-small:hover {
       background: var(--bg-card-hover);
       border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+      transform: translateY(-1px);
     }
 
     button.btn-danger:hover {
       border-color: var(--red);
       color: #fca5a5;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
     }
 
     /* Main Grid */
@@ -92,27 +126,36 @@
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 1.15fr 1.15fr;
-      gap: 16px;
-      padding: 16px;
-      max-width: 1500px;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1520px;
       width: 100%;
       margin: 0 auto;
+      z-index: 5;
+      transition: transform 0.5s ease;
     }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 1120px) {
       main {
         grid-template-columns: 1fr;
       }
     }
 
     .panel {
-      background: rgba(17, 24, 39, 0.85);
+      background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 18px;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    body.mode-3d .panel {
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 25px rgba(56, 189, 248, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      border-color: rgba(56, 189, 248, 0.32);
     }
 
     .panel-title {
@@ -133,21 +176,26 @@
       justify-content: space-between;
       text-align: center;
       position: relative;
+      overflow: hidden;
     }
 
     .energy-display {
       width: 100%;
-      background: rgba(15, 23, 42, 0.7);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.55));
       padding: 16px;
       border-radius: 12px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.06);
+      z-index: 3;
     }
 
     .energy-count {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: var(--accent);
-      text-shadow: 0 0 18px var(--accent-glow);
+      font-size: 2.35rem;
+      font-weight: 900;
+      background: linear-gradient(180deg, #ffffff 15%, #38bdf8 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px var(--accent-glow));
       word-break: break-all;
     }
 
@@ -155,55 +203,139 @@
       font-size: 0.95rem;
       color: var(--text-muted);
       margin-top: 4px;
+      font-weight: 600;
     }
 
     .surge-banner {
-      margin-top: 8px;
-      padding: 6px 12px;
+      margin-top: 10px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.35));
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.4));
       border: 1px solid var(--gold);
       color: var(--gold);
-      font-weight: 700;
-      font-size: 0.85rem;
+      font-weight: 800;
+      font-size: 0.82rem;
       display: none;
-      animation: pulse 1s infinite alternate;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+      animation: pulse 0.9s infinite alternate;
     }
 
     @keyframes pulse {
       from { transform: scale(0.98); }
-      to { transform: scale(1.03); }
+      to { transform: scale(1.04); }
     }
 
-    .crystal-wrapper {
+    /* Crystal Stage (2D + 3D) */
+    .crystal-stage {
       position: relative;
-      width: 240px;
-      height: 240px;
+      width: 270px;
+      height: 270px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 20px 0;
+      margin: 12px 0;
       cursor: pointer;
+      perspective: 900px;
+    }
+
+    .core-aura {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, rgba(168, 85, 247, 0.12) 48%, transparent 72%);
+      pointer-events: none;
+      animation: auraBreathe 3.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes auraBreathe {
+      from { transform: scale(0.92); opacity: 0.75; }
+      to { transform: scale(1.12); opacity: 1; }
     }
 
     .orbit-ring {
       position: absolute;
       border-radius: 50%;
-      border: 1px dashed rgba(56, 189, 248, 0.35);
+      border: 1.5px dashed rgba(56, 189, 248, 0.4);
       pointer-events: none;
+      transition: transform 0.6s ease;
     }
 
     .ring-1 {
-      width: 220px;
-      height: 220px;
-      animation: spin 16s linear infinite;
+      width: 245px;
+      height: 245px;
+      animation: spin 18s linear infinite;
     }
 
     .ring-2 {
-      width: 180px;
-      height: 180px;
-      border-color: rgba(168, 85, 247, 0.4);
-      animation: spinReverse 11s linear infinite;
+      width: 200px;
+      height: 200px;
+      border: 1.5px dotted rgba(192, 132, 252, 0.55);
+      animation: spinReverse 12s linear infinite;
+    }
+
+    .ring-3 {
+      width: 165px;
+      height: 165px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: none;
+    }
+
+    /* 2D Crystal SVG */
+    #crystal-2d {
+      width: 158px;
+      height: 158px;
+      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s;
+      filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.65));
+      z-index: 3;
+    }
+
+    .crystal-stage:hover #crystal-2d {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 34px rgba(56, 189, 248, 0.9));
+    }
+
+    .crystal-stage:active #crystal-2d {
+      transform: scale(0.91);
+    }
+
+    /* 3D Crystal Scene */
+    #crystal-3d-container {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease-out;
+    }
+
+    body.mode-3d #crystal-2d {
+      display: none;
+    }
+
+    body.mode-3d #crystal-3d-container {
+      display: flex;
+    }
+
+    body.mode-3d .ring-1 {
+      animation: spin3DRing1 10s linear infinite;
+      border-style: solid;
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+    }
+
+    body.mode-3d .ring-2 {
+      animation: spin3DRing2 7s linear infinite;
+      border-style: dashed;
+      border-color: rgba(192, 132, 252, 0.6);
+    }
+
+    body.mode-3d .ring-3 {
+      display: block;
+      animation: spin3DRing3 5s linear infinite;
+      border-color: rgba(251, 191, 36, 0.45);
     }
 
     @keyframes spin {
@@ -216,23 +348,159 @@
       to { transform: rotate(0deg); }
     }
 
-    #crystal-btn {
-      width: 150px;
-      height: 150px;
-      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s;
-      filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.55));
-      z-index: 2;
+    @keyframes spin3DRing1 {
+      0% { transform: rotateX(68deg) rotateY(15deg) rotateZ(0deg); }
+      100% { transform: rotateX(68deg) rotateY(15deg) rotateZ(360deg); }
     }
 
-    #crystal-btn:hover {
-      transform: scale(1.05);
-      filter: drop-shadow(0 0 30px rgba(56, 189, 248, 0.8));
+    @keyframes spin3DRing2 {
+      0% { transform: rotateX(-62deg) rotateY(28deg) rotateZ(360deg); }
+      100% { transform: rotateX(-62deg) rotateY(28deg) rotateZ(0deg); }
     }
 
-    #crystal-btn:active {
-      transform: scale(0.92);
+    @keyframes spin3DRing3 {
+      0% { transform: rotateX(25deg) rotateY(-65deg) rotateZ(0deg); }
+      100% { transform: rotateX(25deg) rotateY(-65deg) rotateZ(360deg); }
     }
 
+    /* True 3D Faceted Octahedron Crystal */
+    .crystal-3d-spinner {
+      width: 120px;
+      height: 170px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: rotateCrystal3D 9s linear infinite;
+      transition: scale 0.08s ease;
+    }
+
+    .crystal-stage:hover .crystal-3d-spinner {
+      scale: 1.08;
+    }
+
+    .crystal-stage:active .crystal-3d-spinner {
+      scale: 0.9;
+    }
+
+    @keyframes rotateCrystal3D {
+      0% { transform: rotateX(-12deg) rotateY(0deg); }
+      50% { transform: rotateX(12deg) rotateY(180deg); }
+      100% { transform: rotateX(-12deg) rotateY(360deg); }
+    }
+
+    .c-facet {
+      position: absolute;
+      left: 10px;
+      width: 100px;
+      height: 85px;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      transform-origin: 50% 100%;
+      backface-visibility: visible;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    /* Top Pyramid Facets */
+    .c-top-1 {
+      top: 0;
+      background: linear-gradient(180deg, rgba(224, 242, 254, 0.95), rgba(56, 189, 248, 0.78));
+      transform: rotateY(0deg) translateZ(50px) rotateX(30deg);
+    }
+    .c-top-2 {
+      top: 0;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.9), rgba(2, 132, 199, 0.78));
+      transform: rotateY(90deg) translateZ(50px) rotateX(30deg);
+    }
+    .c-top-3 {
+      top: 0;
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.88), rgba(49, 46, 129, 0.82));
+      transform: rotateY(180deg) translateZ(50px) rotateX(30deg);
+    }
+    .c-top-4 {
+      top: 0;
+      background: linear-gradient(180deg, rgba(192, 132, 252, 0.88), rgba(14, 165, 233, 0.78));
+      transform: rotateY(270deg) translateZ(50px) rotateX(30deg);
+    }
+
+    /* Bottom Pyramid Facets */
+    .c-bot {
+      top: 85px;
+      clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+      transform-origin: 50% 0%;
+    }
+    .c-bot-1 {
+      background: linear-gradient(0deg, rgba(49, 46, 129, 0.95), rgba(2, 132, 199, 0.8));
+      transform: rotateY(0deg) translateZ(50px) rotateX(-30deg);
+    }
+    .c-bot-2 {
+      background: linear-gradient(0deg, rgba(30, 27, 75, 0.95), rgba(56, 189, 248, 0.75));
+      transform: rotateY(90deg) translateZ(50px) rotateX(-30deg);
+    }
+    .c-bot-3 {
+      background: linear-gradient(0deg, rgba(88, 28, 135, 0.92), rgba(3, 105, 161, 0.82));
+      transform: rotateY(180deg) translateZ(50px) rotateX(-30deg);
+    }
+    .c-bot-4 {
+      background: linear-gradient(0deg, rgba(15, 23, 42, 0.95), rgba(129, 140, 248, 0.82));
+      transform: rotateY(270deg) translateZ(50px) rotateX(-30deg);
+    }
+
+    /* Inner glowing core inside 3D crystal */
+    .c-core-glow {
+      position: absolute;
+      top: 55px;
+      left: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #38bdf8 55%, transparent 75%);
+      filter: blur(6px);
+      transform: translateZ(0);
+      animation: corePulse 1.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes corePulse {
+      from { transform: scale(0.85); opacity: 0.8; }
+      to { transform: scale(1.25); opacity: 1; }
+    }
+
+    /* Click Shockwave & Particles */
+    .shockwave {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: shockwaveExpand 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 900;
+    }
+
+    .shockwave.crit {
+      border-color: var(--gold);
+      border-width: 3px;
+    }
+
+    @keyframes shockwaveExpand {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.3); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
+    }
+
+    .particle {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 950;
+      animation: particleFly 0.65s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+    }
+
+    @keyframes particleFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+    }
+
+    /* Stats Grid */
     .stats-grid {
       width: 100%;
       display: grid;
@@ -240,22 +508,23 @@
       gap: 8px;
       font-size: 0.82rem;
       text-align: left;
+      z-index: 3;
     }
 
     .stat-box {
-      background: rgba(30, 41, 59, 0.6);
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(51, 65, 85, 0.7);
+      background: rgba(24, 34, 56, 0.72);
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(71, 85, 105, 0.5);
     }
 
     .stat-label {
       color: var(--text-muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
     .stat-val {
-      font-weight: 700;
+      font-weight: 800;
       margin-top: 2px;
       color: var(--text-main);
     }
@@ -264,48 +533,49 @@
     .floating-text {
       position: fixed;
       pointer-events: none;
-      font-weight: 800;
-      font-size: 1.1rem;
-      color: #38bdf8;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #7dd3fc;
+      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.75);
       animation: floatUp 0.9s ease-out forwards;
       z-index: 999;
     }
 
     .floating-text.crit {
       color: var(--gold);
-      font-size: 1.45rem;
+      font-size: 1.5rem;
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.85);
     }
 
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-65px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-70px) scale(1.18); }
     }
 
     /* Golden Crystal Event */
     #golden-crystal {
       position: fixed;
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       cursor: pointer;
       z-index: 500;
       display: none;
-      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.9));
-      animation: goldenFloat 2s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.95));
+      animation: goldenFloat 1.8s ease-in-out infinite alternate;
     }
 
     @keyframes goldenFloat {
-      from { transform: translateY(0) rotate(-6deg) scale(1); }
-      to { transform: translateY(-12px) rotate(6deg) scale(1.08); }
+      from { transform: translateY(0) rotate(-8deg) scale(1); }
+      to { transform: translateY(-14px) rotate(8deg) scale(1.1); }
     }
 
-    /* Middle Panel: Generators */
+    /* Buy Modes */
     .buy-modes {
       display: flex;
       gap: 6px;
     }
 
-    .mode-btn {
+    .mode-btn, .click-mode-btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-muted);
@@ -314,12 +584,27 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      transition: 0.15s;
     }
 
-    .mode-btn.active {
+    .mode-btn.active, .click-mode-btn.active {
       background: var(--accent);
-      color: #090d16;
+      color: #060913;
       border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+
+    .click-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 11px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .scroll-list {
@@ -346,20 +631,21 @@
       justify-content: space-between;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 12px 14px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
 
     .gen-card:hover:not(.locked) {
       background: var(--bg-card-hover);
       border-color: var(--accent);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
     .gen-card.locked {
-      opacity: 0.52;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
@@ -371,13 +657,14 @@
 
     .gen-icon {
       font-size: 1.75rem;
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(15, 23, 42, 0.75);
-      border-radius: 8px;
+      background: rgba(10, 15, 28, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 10px;
     }
 
     .gen-name {
@@ -396,9 +683,9 @@
     }
 
     .gen-owned {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 800;
-      color: #cbd5e1;
+      color: #e2e8f0;
     }
 
     .gen-cost {
@@ -409,10 +696,10 @@
     }
 
     .gen-card.locked .gen-cost {
-      color: #f87171;
+      color: var(--red);
     }
 
-    /* Right Panel: Tabs (Click Power / Research / Prestige / Milestones) */
+    /* Right Panel: Tabs */
     .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -434,9 +721,10 @@
     }
 
     .tab-btn.active {
-      background: rgba(56, 189, 248, 0.15);
+      background: rgba(56, 189, 248, 0.18);
       border-color: var(--accent);
       color: var(--accent);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
     }
 
     .tab-content {
@@ -453,30 +741,30 @@
     .click-upg-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.16s;
     }
 
     .click-upg-card:hover:not(.locked):not(.maxed) {
       border-color: var(--accent);
       background: var(--bg-card-hover);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
     }
 
     .click-upg-card.locked {
-      opacity: 0.52;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
     .click-upg-card.maxed {
       border-color: var(--gold);
-      background: rgba(251, 191, 36, 0.08);
+      background: rgba(251, 191, 36, 0.09);
       cursor: default;
     }
 
@@ -488,13 +776,14 @@
 
     .click-upg-icon {
       font-size: 1.5rem;
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(15, 23, 42, 0.75);
-      border-radius: 8px;
+      background: rgba(10, 15, 28, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 10px;
       flex-shrink: 0;
     }
 
@@ -538,7 +827,7 @@
     }
 
     .click-upg-card.locked .click-upg-cost {
-      color: #f87171;
+      color: var(--red);
     }
 
     .click-upg-card.maxed .click-upg-cost {
@@ -549,23 +838,24 @@
     .upgrade-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.16s;
     }
 
     .upgrade-card:hover:not(.locked) {
       border-color: var(--purple);
       background: var(--bg-card-hover);
+      transform: translateY(-2px);
     }
 
     .upgrade-card.locked {
-      opacity: 0.52;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
@@ -589,13 +879,13 @@
     }
 
     .upgrade-card.locked .upgrade-cost {
-      color: #f87171;
+      color: var(--red);
     }
 
     /* Prestige Box */
     .prestige-box {
       background: linear-gradient(145deg, rgba(88, 28, 135, 0.35), rgba(15, 23, 42, 0.9));
-      border: 1px solid rgba(168, 85, 247, 0.5);
+      border: 1px solid rgba(192, 132, 252, 0.5);
       border-radius: 12px;
       padding: 16px;
       text-align: center;
@@ -640,6 +930,7 @@
 
     .btn-prestige:hover:not(:disabled) {
       filter: brightness(1.15);
+      box-shadow: 0 0 18px rgba(147, 51, 234, 0.5);
     }
 
     /* Achievements */
@@ -663,7 +954,7 @@
     .ach-item.unlocked {
       opacity: 1;
       border-color: var(--gold);
-      background: rgba(251, 191, 36, 0.08);
+      background: rgba(251, 191, 36, 0.1);
     }
 
     .ach-icon {
@@ -680,23 +971,167 @@
       color: var(--text-muted);
     }
 
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 30px rgba(56, 189, 248, 0.15);
+      animation: modalPop 0.2s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.93); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      color: #f8fafc;
+    }
+
+    .close-modal {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.35rem;
+      cursor: pointer;
+    }
+
+    .close-modal:hover {
+      color: var(--text-main);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      gap: 14px;
+    }
+
+    .setting-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .setting-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #e2e8f0;
+    }
+
+    .setting-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      transition: 0.25s;
+      border-radius: 999px;
+      border: 1px solid #475569;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #f8fafc;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+      background-color: #060913;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-actions button {
+      flex: 1;
+    }
+
     /* Toast Notification */
     #toast {
       position: fixed;
       bottom: 20px;
       right: 20px;
-      background: #1e293b;
+      background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--accent);
       color: var(--text-main);
       padding: 12px 18px;
       border-radius: 10px;
       font-size: 0.88rem;
       font-weight: 600;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
       transform: translateY(120px);
       opacity: 0;
       transition: all 0.3s ease;
-      z-index: 1000;
+      z-index: 2000;
     }
 
     #toast.show {
@@ -707,26 +1142,31 @@
 </head>
 <body>
 
+  <!-- Animated Cosmic Starfield & Energy Particles -->
+  <canvas id="bg-canvas"></canvas>
+
   <header>
-    <div class="logo">⚡ QUANTUM CRYSTAL CLICKER</div>
+    <div class="logo">
+      ⚡ QUANTUM CRYSTAL CLICKER
+      <span class="badge-3d">3D MODE</span>
+    </div>
     <div class="header-controls">
-      <button class="btn-small" id="sound-toggle">🔊 Sound: ON</button>
       <button class="btn-small" id="save-btn">💾 Save</button>
-      <button class="btn-small btn-danger" id="reset-btn">🗑️ Reset</button>
+      <button class="btn-small" id="settings-btn">⚙️ Settings</button>
     </div>
   </header>
 
   <!-- Golden Crystal Random Event -->
   <div id="golden-crystal" title="Click for a Quantum Bonus!">
-    <svg viewBox="0 0 100 100" width="64" height="64">
+    <svg viewBox="0 0 100 100" width="68" height="68">
       <polygon points="50,5 85,35 72,90 28,90 15,35" fill="#fbbf24" stroke="#fef08a" stroke-width="4"/>
-      <polygon points="50,5 70,35 50,85 30,35" fill="#f59e0b" opacity="0.7"/>
+      <polygon points="50,5 70,35 50,85 30,35" fill="#f59e0b" opacity="0.75"/>
     </svg>
   </div>
 
-  <main>
+  <main id="main-grid">
     <!-- Left Column: Crystal & Stats -->
-    <section class="panel clicker-area">
+    <section class="panel clicker-area" id="clicker-panel">
       <div class="energy-display">
         <div class="energy-count" id="energy-display">0</div>
         <div class="energy-rate">
@@ -736,26 +1176,45 @@
         <div class="surge-banner" id="surge-banner">🔥 7x QUANTUM SURGE ACTIVE (<span id="surge-timer">15</span>s)</div>
       </div>
 
-      <div class="crystal-wrapper" id="crystal-wrapper">
+      <div class="crystal-stage" id="crystal-wrapper">
+        <div class="core-aura"></div>
         <div class="orbit-ring ring-1"></div>
         <div class="orbit-ring ring-2"></div>
-        <svg id="crystal-btn" viewBox="0 0 200 200">
+        <div class="orbit-ring ring-3"></div>
+
+        <!-- 2D Crystal Graphic -->
+        <svg id="crystal-2d" viewBox="0 0 200 200">
           <defs>
             <linearGradient id="cGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#7dd3fc" />
-              <stop offset="50%" stop-color="#0284c7" />
+              <stop offset="0%" stop-color="#bae6fd" />
+              <stop offset="45%" stop-color="#0284c7" />
               <stop offset="100%" stop-color="#312e81" />
             </linearGradient>
             <linearGradient id="cGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#f0f9ff" stop-opacity="0.98" />
             </linearGradient>
           </defs>
-          <polygon points="100,10 165,65 140,185 60,185 35,65" fill="url(#cGrad1)" stroke="#bae6fd" stroke-width="3"/>
-          <polygon points="100,10 135,65 100,175 65,65" fill="url(#cGrad2)" opacity="0.75"/>
-          <polyline points="35,65 100,85 165,65" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.7"/>
-          <line x1="100" y1="10" x2="100" y2="185" stroke="#f0f9ff" stroke-width="1.5" opacity="0.6"/>
+          <polygon points="100,8 168,65 142,188 58,188 32,65" fill="url(#cGrad1)" stroke="#e0f2fe" stroke-width="3"/>
+          <polygon points="100,8 136,65 100,178 64,65" fill="url(#cGrad2)" opacity="0.8"/>
+          <polyline points="32,65 100,88 168,65" fill="none" stroke="#f0f9ff" stroke-width="2" opacity="0.75"/>
+          <line x1="100" y1="8" x2="100" y2="188" stroke="#ffffff" stroke-width="1.5" opacity="0.65"/>
         </svg>
+
+        <!-- True 3D Faceted Octahedron Crystal -->
+        <div id="crystal-3d-container">
+          <div class="crystal-3d-spinner" id="crystal-3d-spinner">
+            <div class="c-core-glow"></div>
+            <div class="c-facet c-top-1"></div>
+            <div class="c-facet c-top-2"></div>
+            <div class="c-facet c-top-3"></div>
+            <div class="c-facet c-top-4"></div>
+            <div class="c-facet c-bot c-bot-1"></div>
+            <div class="c-facet c-bot c-bot-2"></div>
+            <div class="c-facet c-bot c-bot-3"></div>
+            <div class="c-facet c-bot c-bot-4"></div>
+          </div>
+        </div>
       </div>
 
       <div class="stats-grid">
@@ -800,8 +1259,18 @@
         <button class="tab-btn" data-tab="achievements">🏆 Milestones</button>
       </div>
 
-      <!-- New Click Power Upgrade Menu -->
-      <div class="tab-content active scroll-list" id="tab-clickers"></div>
+      <!-- Click Power Tab with Bulk Buy Controls -->
+      <div class="tab-content active" id="tab-clickers">
+        <div class="click-toolbar">
+          <span>Bulk Upgrade Amount:</span>
+          <div class="buy-modes">
+            <button class="click-mode-btn active" data-mode="1">1x</button>
+            <button class="click-mode-btn" data-mode="10">10x</button>
+            <button class="click-mode-btn" data-mode="max">MAX</button>
+          </div>
+        </div>
+        <div class="scroll-list" id="click-upgrades-list"></div>
+      </div>
 
       <!-- Research Tab -->
       <div class="tab-content scroll-list" id="tab-upgrades"></div>
@@ -833,16 +1302,178 @@
     </section>
   </main>
 
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚙️ Game Settings</h2>
+        <button class="close-modal" id="close-settings">&times;</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">🧊 3D Crystal & Tilt Mode</div>
+          <div class="setting-sub">Replaces the 2D crystal with a 3D rotating octahedron, 3D orbital rings, and interactive panel tilt.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-3d" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">✨ High Visual Effects & Particles</div>
+          <div class="setting-sub">Enables cosmic nebula background, energy warp stars, shockwaves, and click particles.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-vfx" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">🔊 Sound Effects</div>
+          <div class="setting-sub">Synthesized Web Audio feedback on clicks, upgrades, and golden crystals.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-sound" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-small" id="modal-save-btn">💾 Save Game</button>
+        <button class="btn-small btn-danger" id="reset-btn">🗑️ Wipe Save</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast">Game Saved!</div>
 
   <script>
+    // --- SETTINGS STATE ---
+    let settings = {
+      mode3D: false,
+      highVfx: true,
+      sound: true
+    };
+
+    // --- ANIMATED COSMIC CANVAS BACKGROUND ---
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let stars = [];
+    let warpBoost = 0;
+
+    function resizeCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function initStars() {
+      stars = Array.from({ length: 130 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        z: Math.random() * 2 + 0.4,
+        r: Math.random() * 1.8 + 0.4,
+        hue: Math.random() > 0.3 ? 198 : 270
+      }));
+    }
+    initStars();
+
+    function renderBackground() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      // Base deep space gradient
+      const grad = bgCtx.createRadialGradient(
+        bgCanvas.width * 0.5, bgCanvas.height * 0.25, 40,
+        bgCanvas.width * 0.5, bgCanvas.height * 0.5, Math.max(bgCanvas.width, bgCanvas.height) * 0.85
+      );
+      grad.addColorStop(0, settings.mode3D ? '#111d3a' : '#0f172a');
+      grad.addColorStop(0.55, '#070b16');
+      grad.addColorStop(1, '#03050a');
+      bgCtx.fillStyle = grad;
+      bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      if (!settings.highVfx) return;
+
+      // Subtle glowing nebula clouds
+      const neb1 = bgCtx.createRadialGradient(bgCanvas.width * 0.22, bgCanvas.height * 0.35, 10, bgCanvas.width * 0.22, bgCanvas.height * 0.35, 340);
+      neb1.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+      neb1.addColorStop(1, 'transparent');
+      bgCtx.fillStyle = neb1;
+      bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      const neb2 = bgCtx.createRadialGradient(bgCanvas.width * 0.78, bgCanvas.height * 0.65, 10, bgCanvas.width * 0.78, bgCanvas.height * 0.65, 380);
+      neb2.addColorStop(0, 'rgba(168, 85, 247, 0.08)');
+      neb2.addColorStop(1, 'transparent');
+      bgCtx.fillStyle = neb2;
+      bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      // Moving stars
+      const speedMult = (settings.mode3D ? 1.8 : 0.7) + warpBoost;
+      warpBoost = Math.max(0, warpBoost - 0.15);
+
+      const cx = bgCanvas.width / 2;
+      const cy = bgCanvas.height / 2;
+
+      stars.forEach(s => {
+        if (settings.mode3D) {
+          // 3D radial starfield tunnel effect
+          const dx = s.x - cx;
+          const dy = s.y - cy;
+          s.x += dx * 0.004 * s.z * speedMult;
+          s.y += dy * 0.004 * s.z * speedMult;
+          if (s.x < 0 || s.x > bgCanvas.width || s.y < 0 || s.y > bgCanvas.height) {
+            s.x = cx + (Math.random() - 0.5) * 260;
+            s.y = cy + (Math.random() - 0.5) * 260;
+          }
+        } else {
+          // Gentle upward drift
+          s.y -= 0.25 * s.z * speedMult;
+          if (s.y < 0) {
+            s.y = bgCanvas.height;
+            s.x = Math.random() * bgCanvas.width;
+          }
+        }
+
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `hsla(${s.hue}, 90%, 75%, ${0.35 + s.z * 0.25})`;
+        bgCtx.fill();
+      });
+    }
+
+    // --- 3D INTERACTIVE TILT ON MOUSE MOVE ---
+    const clickerPanel = document.getElementById('clicker-panel');
+    const crystal3DContainer = document.getElementById('crystal-3d-container');
+
+    document.addEventListener('mousemove', (e) => {
+      if (!settings.mode3D) {
+        clickerPanel.style.transform = '';
+        crystal3DContainer.style.transform = '';
+        return;
+      }
+      const rect = clickerPanel.getBoundingClientRect();
+      const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+      const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+
+      const clampX = Math.max(-1, Math.min(1, relX));
+      const clampY = Math.max(-1, Math.min(1, relY));
+
+      clickerPanel.style.transform = `perspective(1100px) rotateY(${clampX * 4}deg) rotateX(${-clampY * 4}deg)`;
+      crystal3DContainer.style.transform = `rotateY(${clampX * 22}deg) rotateX(${-clampY * 22}deg)`;
+    });
+
     // --- AUDIO SYNTHESIZER (Web Audio API) ---
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
-    let soundEnabled = true;
 
     function playTone(freq, type = 'sine', duration = 0.08, vol = 0.08) {
-      if (!soundEnabled) return;
+      if (!settings.sound) return;
       if (!audioCtx) audioCtx = new AudioCtx();
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
@@ -965,6 +1596,7 @@
     CLICK_UPGRADES_DATA.forEach(c => state.clickUpgrades[c.id] = 0);
 
     let buyMode = 1;
+    let clickBuyMode = 1;
     let surgeTimeLeft = 0;
 
     // --- NUMBER FORMATTING ---
@@ -1007,9 +1639,48 @@
       return GENERATORS_DATA.reduce((sum, g) => sum + getGeneratorEps(g), 0);
     }
 
-    function getClickUpgradeCost(upg) {
+    function getClickUpgradeBulkCost(upg, amount) {
       const lvl = state.clickUpgrades[upg.id] || 0;
-      return Math.floor(upg.baseCost * Math.pow(upg.costMult, lvl));
+      const remaining = upg.maxLevel - lvl;
+      const actualAmount = Math.min(amount, remaining);
+      if (actualAmount <= 0) return 0;
+
+      const r = upg.costMult;
+      const firstCost = upg.baseCost * Math.pow(r, lvl);
+      return Math.floor(firstCost * ((Math.pow(r, actualAmount) - 1) / (r - 1)));
+    }
+
+    function getClickUpgradeMaxAffordable(upg) {
+      const lvl = state.clickUpgrades[upg.id] || 0;
+      const remaining = upg.maxLevel - lvl;
+      if (remaining <= 0) return 0;
+
+      const r = upg.costMult;
+      const firstCost = Math.floor(upg.baseCost * Math.pow(r, lvl));
+      if (state.energy < firstCost) return 0;
+
+      const maxByEnergy = Math.floor(Math.log((state.energy * (r - 1)) / firstCost + 1) / Math.log(r));
+      const capped = Math.min(remaining, Math.max(1, maxByEnergy));
+
+      if (getClickUpgradeBulkCost(upg, capped) > state.energy) {
+        return Math.max(0, capped - 1);
+      }
+      return capped;
+    }
+
+    function getClickUpgradePurchaseInfo(upg) {
+      const lvl = state.clickUpgrades[upg.id] || 0;
+      const remaining = upg.maxLevel - lvl;
+      if (remaining <= 0) return { qty: 0, cost: 0 };
+
+      let qty;
+      if (clickBuyMode === 'max') {
+        qty = Math.max(1, getClickUpgradeMaxAffordable(upg));
+      } else {
+        qty = Math.min(clickBuyMode, remaining);
+      }
+      const cost = getClickUpgradeBulkCost(upg, qty);
+      return { qty, cost };
     }
 
     function getClickPower() {
@@ -1064,6 +1735,39 @@
       return Math.floor(Math.sqrt(state.totalEnergy / 100000));
     }
 
+    // --- VISUAL FX ON CLICK ---
+    function spawnClickVisuals(x, y, isCrit) {
+      if (!settings.highVfx) return;
+
+      // Warp speed boost in background
+      warpBoost = Math.min(5, warpBoost + (isCrit ? 2.5 : 0.8));
+
+      // Shockwave ring
+      const wave = document.createElement('div');
+      wave.className = 'shockwave' + (isCrit ? ' crit' : '');
+      wave.style.left = `${x}px`;
+      wave.style.top = `${y}px`;
+      document.body.appendChild(wave);
+      setTimeout(() => wave.remove(), 550);
+
+      // Particle burst
+      const count = isCrit ? 14 : 7;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = (isCrit ? 75 : 45) + Math.random() * 40;
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        p.style.background = isCrit ? '#fbbf24' : (i % 2 === 0 ? '#38bdf8' : '#c084fc');
+        p.style.boxShadow = `0 0 8px ${isCrit ? '#fbbf24' : '#38bdf8'}`;
+        p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 650);
+      }
+    }
+
     // --- INTERACTIONS ---
     const crystalWrapper = document.getElementById('crystal-wrapper');
     crystalWrapper.addEventListener('click', (e) => {
@@ -1077,6 +1781,7 @@
 
       playTone(isCrit ? 680 : 440, isCrit ? 'triangle' : 'sine', 0.07, 0.09);
       spawnFloatingText(e.clientX, e.clientY, `+${formatNum(gain)}${isCrit ? ` CRIT (${critMult}x)!` : ''}`, isCrit);
+      spawnClickVisuals(e.clientX, e.clientY, isCrit);
       updateUI();
     });
 
@@ -1111,10 +1816,10 @@
       const lvl = state.clickUpgrades[upgId] || 0;
       if (lvl >= upg.maxLevel) return;
 
-      const cost = getClickUpgradeCost(upg);
-      if (state.energy >= cost) {
+      const { qty, cost } = getClickUpgradePurchaseInfo(upg);
+      if (qty > 0 && state.energy >= cost) {
         state.energy -= cost;
-        state.clickUpgrades[upgId] = lvl + 1;
+        state.clickUpgrades[upgId] = lvl + qty;
         playTone(640, 'triangle', 0.1, 0.09);
         renderClickUpgrades();
         updateUI();
@@ -1134,13 +1839,23 @@
       }
     }
 
-    // Buy mode buttons
+    // Generator Buy Mode buttons
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         buyMode = btn.dataset.mode === 'max' ? 'max' : parseInt(btn.dataset.mode, 10);
         renderGenerators();
+      });
+    });
+
+    // Click Power Buy Mode buttons
+    document.querySelectorAll('.click-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.click-mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        clickBuyMode = btn.dataset.mode === 'max' ? 'max' : parseInt(btn.dataset.mode, 10);
+        renderClickUpgrades();
       });
     });
 
@@ -1174,6 +1889,48 @@
       saveGame();
     });
 
+    // --- SETTINGS MODAL CONTROLS ---
+    const settingsModal = document.getElementById('settings-modal');
+    const toggle3D = document.getElementById('toggle-3d');
+    const toggleVfx = document.getElementById('toggle-vfx');
+    const toggleSound = document.getElementById('toggle-sound');
+
+    function applySettings() {
+      document.body.classList.toggle('mode-3d', settings.mode3D);
+      toggle3D.checked = settings.mode3D;
+      toggleVfx.checked = settings.highVfx;
+      toggleSound.checked = settings.sound;
+      localStorage.setItem('quantum_crystal_settings_v1', JSON.stringify(settings));
+    }
+
+    document.getElementById('settings-btn').addEventListener('click', () => {
+      settingsModal.classList.add('open');
+    });
+
+    document.getElementById('close-settings').addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+    });
+
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove('open');
+    });
+
+    toggle3D.addEventListener('change', (e) => {
+      settings.mode3D = e.target.checked;
+      applySettings();
+      showToast(settings.mode3D ? '🧊 3D Mode Activated!' : '📐 Switched to 2D Mode');
+    });
+
+    toggleVfx.addEventListener('change', (e) => {
+      settings.highVfx = e.target.checked;
+      applySettings();
+    });
+
+    toggleSound.addEventListener('change', (e) => {
+      settings.sound = e.target.checked;
+      applySettings();
+    });
+
     // --- GOLDEN CRYSTAL RANDOM EVENT ---
     const goldenEl = document.getElementById('golden-crystal');
     function scheduleGoldenCrystal() {
@@ -1192,9 +1949,10 @@
       }, delay);
     }
 
-    goldenEl.addEventListener('click', () => {
+    goldenEl.addEventListener('click', (e) => {
       goldenEl.style.display = 'none';
       playTone(880, 'sine', 0.25, 0.12);
+      spawnClickVisuals(e.clientX, e.clientY, true);
 
       if (Math.random() < 0.5) {
         surgeTimeLeft = 15;
@@ -1243,13 +2001,13 @@
     }
 
     function renderClickUpgrades() {
-      const container = document.getElementById('tab-clickers');
+      const container = document.getElementById('click-upgrades-list');
       container.innerHTML = '';
 
       CLICK_UPGRADES_DATA.forEach(u => {
         const lvl = state.clickUpgrades[u.id] || 0;
         const isMaxed = lvl >= u.maxLevel;
-        const cost = getClickUpgradeCost(u);
+        const { qty, cost } = getClickUpgradePurchaseInfo(u);
         const canAfford = !isMaxed && state.energy >= cost;
 
         const card = document.createElement('div');
@@ -1271,7 +2029,7 @@
             </div>
           </div>
           <div class="click-upg-cost">
-            ${isMaxed ? 'MAXED' : formatNum(cost)}
+            ${isMaxed ? 'MAXED' : `Buy ${qty}:<br/>${formatNum(cost)}`}
           </div>
         `;
         container.appendChild(card);
@@ -1369,7 +2127,7 @@
         ? `Ascend for +${claimable} Dark Matter`
         : `Requires 100K Total Energy to Ascend`;
 
-      // Update affordable highlights for Generators
+      // Generators affordable state
       const genCards = document.querySelectorAll('.gen-card');
       GENERATORS_DATA.forEach((gen, idx) => {
         if (!genCards[idx]) return;
@@ -1381,18 +2139,21 @@
         }
       });
 
-      // Update affordable highlights for Click Power upgrades
+      // Click Power upgrades affordable state
       const clickCards = document.querySelectorAll('.click-upg-card');
       CLICK_UPGRADES_DATA.forEach((u, idx) => {
         if (!clickCards[idx]) return;
         const lvl = state.clickUpgrades[u.id] || 0;
         if (lvl < u.maxLevel) {
-          const cost = getClickUpgradeCost(u);
+          const { qty, cost } = getClickUpgradePurchaseInfo(u);
           clickCards[idx].classList.toggle('locked', state.energy < cost);
+          if (clickBuyMode === 'max') {
+            clickCards[idx].querySelector('.click-upg-cost').innerHTML = `Buy ${qty}:<br/>${formatNum(cost)}`;
+          }
         }
       });
 
-      // Update Research tab
+      // Research tab
       const availableUpgrades = UPGRADES_DATA.filter(u => !state.upgrades.includes(u.id) && u.req());
       const upgCards = document.querySelectorAll('.upgrade-card');
       if (availableUpgrades.length !== upgCards.length) {
@@ -1415,7 +2176,7 @@
     }
 
     // --- SAVE / LOAD ---
-    const SAVE_KEY = 'quantum_crystal_clicker_v2';
+    const SAVE_KEY = 'quantum_crystal_clicker_v3';
 
     function saveGame() {
       state.lastSave = Date.now();
@@ -1424,7 +2185,17 @@
     }
 
     function loadGame() {
-      const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('quantum_crystal_clicker_v1');
+      const savedSettings = localStorage.getItem('quantum_crystal_settings_v1');
+      if (savedSettings) {
+        try {
+          settings = { ...settings, ...JSON.parse(savedSettings) };
+        } catch (e) {}
+      }
+      applySettings();
+
+      const raw = localStorage.getItem(SAVE_KEY)
+        || localStorage.getItem('quantum_crystal_clicker_v2')
+        || localStorage.getItem('quantum_crystal_clicker_v1');
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
@@ -1437,7 +2208,6 @@
           if (typeof state.clickUpgrades[c.id] !== 'number') state.clickUpgrades[c.id] = 0;
         });
 
-        // Offline earnings (up to 4 hours at 50% efficiency)
         const elapsedSec = Math.min(14400, (Date.now() - state.lastSave) / 1000);
         if (elapsedSec > 10) {
           const offlineGain = getTotalEps() * elapsedSec * 0.5;
@@ -1460,17 +2230,13 @@
       t._timer = setTimeout(() => t.classList.remove('show'), 2600);
     }
 
-    // Header buttons
-    document.getElementById('sound-toggle').addEventListener('click', (e) => {
-      soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
-    });
-
     document.getElementById('save-btn').addEventListener('click', saveGame);
+    document.getElementById('modal-save-btn').addEventListener('click', saveGame);
 
     document.getElementById('reset-btn').addEventListener('click', () => {
       if (confirm('Are you sure you want to wipe all save data?')) {
         localStorage.removeItem(SAVE_KEY);
+        localStorage.removeItem('quantum_crystal_clicker_v2');
         localStorage.removeItem('quantum_crystal_clicker_v1');
         location.reload();
       }
@@ -1492,6 +2258,7 @@
         state.totalEnergy += gained;
       }
 
+      renderBackground();
       checkAchievements();
       updateUI();
       requestAnimationFrame(gameLoop);
