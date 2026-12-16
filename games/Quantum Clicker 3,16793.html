@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quantum Crystal Clicker — CS2 Trade-Up & 3D Edition</title>
+  <title>Quantum Crystal Clicker — Random Events, Trade-Up & 3D Edition</title>
   <style>
     :root {
       --bg-dark: #050811;
@@ -47,7 +47,6 @@
       position: relative;
     }
 
-    /* Animated Background Canvas */
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -57,7 +56,6 @@
       pointer-events: none;
     }
 
-    /* Header */
     header {
       display: flex;
       justify-content: space-between;
@@ -128,7 +126,6 @@
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.28);
     }
 
-    /* Main Grid */
     main {
       flex: 1;
       display: grid;
@@ -176,7 +173,6 @@
       color: #e2e8f0;
     }
 
-    /* Left Panel: Crystal & Stats */
     .clicker-area {
       align-items: center;
       justify-content: space-between;
@@ -226,26 +222,47 @@
       color: #f8fafc;
     }
 
-    .surge-banner {
+    .event-banner {
       margin-top: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.4));
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.2), rgba(168, 85, 247, 0.35));
       border: 1px solid var(--gold);
       color: var(--gold);
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       display: none;
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.32);
       animation: pulse 0.9s infinite alternate;
+    }
+
+    .event-banner.overclock {
+      border-color: #38bdf8;
+      color: #7dd3fc;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.35));
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.38);
+    }
+
+    .event-banner.gravity {
+      border-color: #c084fc;
+      color: #e9d5ff;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.28), rgba(59, 7, 100, 0.55));
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.42);
+    }
+
+    .next-event-sub {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     @keyframes pulse {
       from { transform: scale(0.98); }
-      to { transform: scale(1.04); }
+      to { transform: scale(1.03); }
     }
 
-    /* Crystal Stage (2D + 3D) */
+    /* Crystal Stage */
     .crystal-stage {
       position: relative;
       width: 280px;
@@ -509,7 +526,6 @@
       to { transform: scale(1.3); opacity: 1; }
     }
 
-    /* Click Shockwave & Shard Particles */
     .shockwave {
       position: fixed;
       width: 24px;
@@ -547,7 +563,6 @@
       100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2) rotate(220deg); }
     }
 
-    /* Stats Grid */
     .stats-grid {
       width: 100%;
       display: grid;
@@ -576,7 +591,6 @@
       color: var(--text-main);
     }
 
-    /* Floating click text */
     .floating-text {
       position: fixed;
       pointer-events: none;
@@ -599,7 +613,7 @@
       100% { opacity: 0; transform: translateY(-72px) scale(1.18); }
     }
 
-    /* Golden Crystal Event */
+    /* Golden Crystal & Meteor Shards */
     #golden-crystal {
       position: fixed;
       width: 68px;
@@ -616,7 +630,27 @@
       to { transform: translateY(-14px) rotate(8deg) scale(1.1); }
     }
 
-    /* Buy Modes */
+    .meteor-shard {
+      position: fixed;
+      width: 44px;
+      height: 54px;
+      cursor: pointer;
+      z-index: 520;
+      filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.95));
+      animation: meteorBob 1.2s ease-in-out infinite alternate;
+      transition: transform 0.12s ease;
+    }
+
+    .meteor-shard:hover {
+      transform: scale(1.18);
+    }
+
+    @keyframes meteorBob {
+      from { transform: translateY(0) rotate(-6deg); }
+      to { transform: translateY(-10px) rotate(6deg); }
+    }
+
+    /* Buy Modes & Lists */
     .buy-modes {
       display: flex;
       gap: 6px;
@@ -746,7 +780,6 @@
       color: var(--red);
     }
 
-    /* Right Panel: 6 Tabs */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -785,7 +818,6 @@
       display: flex;
     }
 
-    /* Click Upgrade Cards */
     .click-upg-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -990,7 +1022,7 @@
       box-shadow: none;
     }
 
-    /* TRADE-UP CONTRACT (COMBINE SKINS) TAB */
+    /* TRADE-UP TAB */
     .tradeup-box {
       background: linear-gradient(160deg, rgba(22, 32, 54, 0.92), rgba(10, 15, 28, 0.96));
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -1031,7 +1063,6 @@
       text-align: center;
       cursor: pointer;
       transition: 0.15s;
-      position: relative;
     }
 
     .tradeup-slot.filled {
@@ -1043,21 +1074,9 @@
       border-color: var(--red) !important;
     }
 
-    .tradeup-slot-icon {
-      font-size: 1.5rem;
-    }
-
-    .tradeup-slot-name {
-      font-size: 0.7rem;
-      font-weight: 800;
-      margin-top: 3px;
-      line-height: 1.15;
-    }
-
-    .tradeup-slot-wear {
-      font-size: 0.62rem;
-      color: var(--text-muted);
-    }
+    .tradeup-slot-icon { font-size: 1.5rem; }
+    .tradeup-slot-name { font-size: 0.7rem; font-weight: 800; margin-top: 3px; line-height: 1.15; }
+    .tradeup-slot-wear { font-size: 0.62rem; color: var(--text-muted); }
 
     .tradeup-preview {
       background: rgba(15, 23, 42, 0.75);
@@ -1106,14 +1125,8 @@
       padding-right: 4px;
     }
 
-    .tradeup-pool-grid::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .tradeup-pool-grid::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 4px;
-    }
+    .tradeup-pool-grid::-webkit-scrollbar { width: 5px; }
+    .tradeup-pool-grid::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
 
     .pool-item {
       background: var(--bg-card);
@@ -1174,7 +1187,6 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
-      position: relative;
       transition: 0.15s;
     }
 
@@ -1188,11 +1200,7 @@
       background: rgba(30, 48, 82, 0.95);
     }
 
-    .inv-top {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
+    .inv-top { display: flex; align-items: center; gap: 9px; }
 
     .inv-swatch {
       width: 36px;
@@ -1206,17 +1214,8 @@
       border: 1px solid rgba(255,255,255,0.25);
     }
 
-    .inv-name {
-      font-weight: 800;
-      font-size: 0.85rem;
-      line-height: 1.2;
-    }
-
-    .inv-wear {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .inv-name { font-weight: 800; font-size: 0.85rem; line-height: 1.2; }
+    .inv-wear { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
 
     .inv-bonus {
       font-size: 0.74rem;
@@ -1227,10 +1226,7 @@
       border-radius: 5px;
     }
 
-    .inv-btns {
-      display: flex;
-      gap: 6px;
-    }
+    .inv-btns { display: flex; gap: 6px; }
 
     .inv-btns button {
       flex: 1;
@@ -1269,9 +1265,7 @@
       padding: 16px;
     }
 
-    .case-modal-backdrop.open {
-      display: flex;
-    }
+    .case-modal-backdrop.open { display: flex; }
 
     .case-modal-box {
       background: linear-gradient(180deg, #111827 0%, #090d16 100%);
@@ -1371,24 +1365,9 @@
       text-align: center;
     }
 
-    .roulette-icon {
-      font-size: 2.1rem;
-      margin-bottom: 6px;
-    }
-
-    .roulette-name {
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: #f8fafc;
-      line-height: 1.2;
-    }
-
-    .roulette-rarity {
-      font-size: 0.65rem;
-      font-weight: 700;
-      margin-top: 3px;
-      text-transform: uppercase;
-    }
+    .roulette-icon { font-size: 2.1rem; margin-bottom: 6px; }
+    .roulette-name { font-size: 0.76rem; font-weight: 800; color: #f8fafc; line-height: 1.2; }
+    .roulette-rarity { font-size: 0.65rem; font-weight: 700; margin-top: 3px; text-transform: uppercase; }
 
     .unbox-result {
       margin-top: 18px;
@@ -1406,11 +1385,7 @@
       animation: modalPop 0.28s ease-out;
     }
 
-    .result-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 6px;
-    }
+    .result-actions { display: flex; gap: 10px; margin-top: 6px; }
 
     /* Research Cards */
     .upgrade-card {
@@ -1432,33 +1407,11 @@
       transform: translateY(-2px);
     }
 
-    .upgrade-card.locked {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .upgrade-title {
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: #e9d5ff;
-    }
-
-    .upgrade-desc {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .upgrade-cost {
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--green);
-      white-space: nowrap;
-    }
-
-    .upgrade-card.locked .upgrade-cost {
-      color: var(--red);
-    }
+    .upgrade-card.locked { opacity: 0.5; cursor: not-allowed; }
+    .upgrade-title { font-weight: 700; font-size: 0.92rem; color: #e9d5ff; }
+    .upgrade-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+    .upgrade-cost { font-weight: 700; font-size: 0.85rem; color: var(--green); white-space: nowrap; }
+    .upgrade-card.locked .upgrade-cost { color: var(--red); }
 
     /* Prestige Box */
     .prestige-box {
@@ -1469,24 +1422,9 @@
       text-align: center;
     }
 
-    .prestige-box h3 {
-      color: #d8b4fe;
-      margin-bottom: 8px;
-    }
-
-    .prestige-box p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-      margin-bottom: 14px;
-    }
-
-    .dark-matter-stat {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--purple);
-      margin-bottom: 12px;
-    }
+    .prestige-box h3 { color: #d8b4fe; margin-bottom: 8px; }
+    .prestige-box p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px; }
+    .dark-matter-stat { font-size: 1.4rem; font-weight: 800; color: var(--purple); margin-bottom: 12px; }
 
     .btn-prestige {
       width: 100%;
@@ -1501,15 +1439,8 @@
       transition: 0.15s;
     }
 
-    .btn-prestige:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-prestige:hover:not(:disabled) {
-      filter: brightness(1.15);
-      box-shadow: 0 0 18px rgba(147, 51, 234, 0.5);
-    }
+    .btn-prestige:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-prestige:hover:not(:disabled) { filter: brightness(1.15); box-shadow: 0 0 18px rgba(147, 51, 234, 0.5); }
 
     /* Settings Modal */
     .modal-backdrop {
@@ -1524,9 +1455,7 @@
       padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       background: #0f172a;
@@ -1553,22 +1482,9 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .modal-header h2 {
-      font-size: 1.15rem;
-      color: #f8fafc;
-    }
-
-    .close-modal {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.35rem;
-      cursor: pointer;
-    }
-
-    .close-modal:hover {
-      color: var(--text-main);
-    }
+    .modal-header h2 { font-size: 1.15rem; color: #f8fafc; }
+    .close-modal { background: transparent; border: none; color: var(--text-muted); font-size: 1.35rem; cursor: pointer; }
+    .close-modal:hover { color: var(--text-main); }
 
     .setting-row {
       display: flex;
@@ -1579,23 +1495,10 @@
       gap: 14px;
     }
 
-    .setting-row:last-of-type {
-      border-bottom: none;
-    }
+    .setting-row:last-of-type { border-bottom: none; }
+    .setting-title { font-weight: 700; font-size: 0.94rem; color: #e2e8f0; }
+    .setting-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
 
-    .setting-title {
-      font-weight: 700;
-      font-size: 0.94rem;
-      color: #e2e8f0;
-    }
-
-    .setting-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Toggle Switch */
     .switch {
       position: relative;
       display: inline-block;
@@ -1604,11 +1507,7 @@
       flex-shrink: 0;
     }
 
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
+    .switch input { opacity: 0; width: 0; height: 0; }
 
     .slider {
       position: absolute;
@@ -1651,11 +1550,8 @@
       border-top: 1px solid var(--border);
     }
 
-    .modal-actions button {
-      flex: 1;
-    }
+    .modal-actions button { flex: 1; }
 
-    /* Toast Notification */
     #toast {
       position: fixed;
       bottom: 20px;
@@ -1682,7 +1578,6 @@
 </head>
 <body>
 
-  <!-- Animated Cosmic Starfield & Energy Particles -->
   <canvas id="bg-canvas"></canvas>
 
   <header>
@@ -1716,7 +1611,8 @@
         <div class="equipped-badge" id="equipped-skin-badge">
           💎 Skin: Standard Quantum (1.00x)
         </div>
-        <div class="surge-banner" id="surge-banner">🔥 7x QUANTUM SURGE ACTIVE (<span id="surge-timer">15</span>s)</div>
+        <div class="event-banner" id="event-banner"></div>
+        <div class="next-event-sub" id="next-event-sub">🎲 Next anomaly roll in ~18s</div>
       </div>
 
       <div class="crystal-stage" id="crystal-wrapper">
@@ -1728,7 +1624,6 @@
         <div class="mini-shard shard-2"></div>
         <div class="mini-shard shard-3"></div>
 
-        <!-- High-Detail Multi-Faceted 2D Crystal SVG -->
         <svg id="crystal-2d" viewBox="0 0 220 250">
           <defs>
             <linearGradient id="cOuterLeft" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1751,7 +1646,6 @@
             </linearGradient>
           </defs>
 
-          <!-- Outer Crown & Base Facets -->
           <polygon points="110,8 42,76 74,88" fill="url(#cOuterLeft)" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7"/>
           <polygon points="110,8 178,76 146,88" fill="url(#cOuterRight)" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.5"/>
           <polygon points="42,76 42,168 74,154 74,88" fill="url(#cOuterLeft)" opacity="0.9"/>
@@ -1759,19 +1653,16 @@
           <polygon points="42,168 110,242 74,154" fill="url(#cCenterBot)" opacity="0.95"/>
           <polygon points="178,168 110,242 146,154" fill="url(#cOuterRight)" opacity="0.95"/>
 
-          <!-- Inner Core Table Facets -->
           <polygon points="110,8 74,88 146,88" fill="url(#cCenterTop)"/>
           <polygon points="74,88 146,88 146,154 74,154" fill="url(#cOuterLeft)" opacity="0.78"/>
           <polygon points="74,154 146,154 110,242" fill="url(#cCenterBot)"/>
 
-          <!-- Specular Highlight Lines & Edge Reflections -->
           <polyline points="42,76 74,88 146,88 178,76" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.85"/>
           <polyline points="42,168 74,154 146,154 178,168" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.65"/>
           <line x1="110" y1="8" x2="110" y2="242" stroke="#ffffff" stroke-width="1.2" opacity="0.45"/>
           <polygon points="110,8 178,76 178,168 110,242 42,168 42,76" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-opacity="0.75"/>
         </svg>
 
-        <!-- True 3D Faceted Octahedron Crystal -->
         <div id="crystal-3d-container">
           <div class="crystal-3d-spinner" id="crystal-3d-spinner">
             <div class="c-core-glow"></div>
@@ -1831,7 +1722,6 @@
         <button class="tab-btn" data-tab="prestige">🌌 Prestige</button>
       </div>
 
-      <!-- Click Power Tab -->
       <div class="tab-content active" id="tab-clickers">
         <div class="click-toolbar">
           <span>Bulk Upgrade Amount:</span>
@@ -1844,10 +1734,8 @@
         <div class="scroll-list" id="click-upgrades-list"></div>
       </div>
 
-      <!-- CS2 Cases Tab -->
       <div class="tab-content scroll-list" id="tab-cases"></div>
 
-      <!-- Inventory Tab -->
       <div class="tab-content" id="tab-inventory">
         <div class="inv-summary">
           <span>Equipped Skin gives global multiplier</span>
@@ -1858,7 +1746,6 @@
         </div>
       </div>
 
-      <!-- Trade-Up Contract Tab (Combine 3 Skins -> 1 Higher Tier) -->
       <div class="tab-content" id="tab-tradeup">
         <div class="tradeup-box">
           <div class="tradeup-header">
@@ -1886,10 +1773,8 @@
         <div class="tradeup-pool-grid" id="tradeup-pool"></div>
       </div>
 
-      <!-- Research Tab -->
       <div class="tab-content scroll-list" id="tab-upgrades"></div>
 
-      <!-- Prestige Tab -->
       <div class="tab-content" id="tab-prestige">
         <div class="prestige-box">
           <h3>Collapse & Ascend</h3>
@@ -1931,6 +1816,17 @@
       <div class="modal-header">
         <h2>⚙️ Game Settings</h2>
         <button class="close-modal" id="close-settings">&times;</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">🎲 Random Cosmic Events</div>
+          <div class="setting-sub">Enables surges, tap overclocks, meteor shards, and gravity anomalies.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-events" checked />
+          <span class="slider"></span>
+        </label>
       </div>
 
       <div class="setting-row">
@@ -1980,7 +1876,8 @@
     let settings = {
       mode3D: false,
       highVfx: true,
-      sound: true
+      sound: true,
+      randomEvents: true
     };
 
     // --- CS2 RARITY & SKINS DATA ---
@@ -2007,7 +1904,6 @@
         bonusMult: 1.0, sellValue: 0,
         colors: { primary: '#38bdf8', secondary: '#818cf8', deep: '#1e1b4b', aura: 'rgba(56, 189, 248, 0.45)' }
       },
-      // Case 1: Prisma Quantum Case
       cobalt_mesh: {
         id: 'cobalt_mesh', name: 'Cobalt Mesh', icon: '🔷', rarity: 'mil',
         bonusMult: 1.15, sellValue: 60,
@@ -2038,8 +1934,6 @@
         bonusMult: 6.0, sellValue: 12000,
         colors: { primary: '#fbbf24', secondary: '#f43f5e', deep: '#4c0519', aura: 'rgba(251, 191, 36, 0.75)' }
       },
-
-      // Case 2: Singularity Chroma Case
       solar_flare: {
         id: 'solar_flare', name: 'Solar Flare', icon: '🔥', rarity: 'mil',
         bonusMult: 1.35, sellValue: 1800,
@@ -2126,13 +2020,13 @@
       if (!settings.highVfx) return;
 
       const neb1 = bgCtx.createRadialGradient(bgCanvas.width * 0.22, bgCanvas.height * 0.35, 10, bgCanvas.width * 0.22, bgCanvas.height * 0.35, 360);
-      neb1.addColorStop(0, 'rgba(56, 189, 248, 0.09)');
+      neb1.addColorStop(0, activeEvent.type === 'gravity' ? 'rgba(192, 132, 252, 0.16)' : 'rgba(56, 189, 248, 0.09)');
       neb1.addColorStop(1, 'transparent');
       bgCtx.fillStyle = neb1;
       bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
 
       const neb2 = bgCtx.createRadialGradient(bgCanvas.width * 0.78, bgCanvas.height * 0.65, 10, bgCanvas.width * 0.78, bgCanvas.height * 0.65, 400);
-      neb2.addColorStop(0, 'rgba(168, 85, 247, 0.09)');
+      neb2.addColorStop(0, activeEvent.type === 'surge' ? 'rgba(251, 191, 36, 0.16)' : 'rgba(168, 85, 247, 0.09)');
       neb2.addColorStop(1, 'transparent');
       bgCtx.fillStyle = neb2;
       bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
@@ -2144,7 +2038,18 @@
       const cy = bgCanvas.height / 2;
 
       stars.forEach(s => {
-        if (settings.mode3D) {
+        if (activeEvent.type === 'gravity') {
+          const dx = cx - s.x;
+          const dy = cy - s.y;
+          s.x += dx * 0.018 * s.z;
+          s.y += dy * 0.018 * s.z;
+          if (Math.hypot(cx - s.x, cy - s.y) < 18) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.max(bgCanvas.width, bgCanvas.height) * 0.55;
+            s.x = cx + Math.cos(angle) * radius;
+            s.y = cy + Math.sin(angle) * radius;
+          }
+        } else if (settings.mode3D) {
           const dx = s.x - cx;
           const dy = s.y - cy;
           s.x += dx * 0.004 * s.z * speedMult;
@@ -2168,7 +2073,7 @@
       });
     }
 
-    // --- 3D INTERACTIVE TILT ON MOUSE MOVE ---
+    // --- 3D INTERACTIVE TILT ---
     const clickerPanel = document.getElementById('clicker-panel');
     const crystal3DContainer = document.getElementById('crystal-3d-container');
 
@@ -2189,7 +2094,7 @@
       crystal3DContainer.style.transform = `rotateY(${clampX * 22}deg) rotateX(${-clampY * 22}deg)`;
     });
 
-    // --- AUDIO SYNTHESIZER (Web Audio API) ---
+    // --- AUDIO SYNTHESIZER ---
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
 
@@ -2279,7 +2184,7 @@
       generators: {},
       clickUpgrades: {},
       upgrades: [],
-      inventory: [], // { uid, skinId, wearName, mult, sellVal }
+      inventory: [],
       equippedUid: null,
       lastSave: Date.now()
     };
@@ -2289,11 +2194,16 @@
 
     let buyMode = 1;
     let clickBuyMode = 1;
-    let surgeTimeLeft = 0;
     let isOpeningCase = false;
-    let tradeupSelectedUids = []; // Up to 3 UIDs of matching rarity
+    let tradeupSelectedUids = [];
 
-    // --- NUMBER FORMATTING ---
+    // --- RANDOM EVENTS STATE ---
+    let activeEvent = {
+      type: null, // 'surge' | 'overclock' | 'gravity' | null
+      timeLeft: 0
+    };
+    let nextEventIn = 18;
+
     const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
     function formatNum(num) {
       if (num < 1000) return num % 1 === 0 ? num.toString() : num.toFixed(1);
@@ -2303,7 +2213,6 @@
       return scaled.toFixed(2) + SUFFIXES[tier];
     }
 
-    // --- EQUIPPED SKIN VISUALS & MULTIPLIER ---
     function getEquippedItem() {
       if (!state.equippedUid) return null;
       return state.inventory.find(item => item.uid === state.equippedUid) || null;
@@ -2338,7 +2247,6 @@
       badge.innerHTML = `${skin.icon} Skin: <span style="color:${rarColor}">${skin.name}</span> (${getSkinMultiplier().toFixed(2)}x)`;
     }
 
-    // --- CALCULATIONS ---
     function getDarkMatterMultiplier() {
       return 1 + state.darkMatter * 0.1;
     }
@@ -2348,7 +2256,8 @@
       UPGRADES_DATA.forEach(u => {
         if (u.type === 'global' && state.upgrades.includes(u.id)) mult *= u.mult;
       });
-      if (surgeTimeLeft > 0) mult *= 7;
+      if (activeEvent.type === 'surge') mult *= 7;
+      if (activeEvent.type === 'gravity') mult *= 5;
       return mult;
     }
 
@@ -2373,7 +2282,6 @@
       const remaining = upg.maxLevel - lvl;
       const actualAmount = Math.min(amount, remaining);
       if (actualAmount <= 0) return 0;
-
       const r = upg.costMult;
       const firstCost = upg.baseCost * Math.pow(r, lvl);
       return Math.floor(firstCost * ((Math.pow(r, actualAmount) - 1) / (r - 1)));
@@ -2383,17 +2291,12 @@
       const lvl = state.clickUpgrades[upg.id] || 0;
       const remaining = upg.maxLevel - lvl;
       if (remaining <= 0) return 0;
-
       const r = upg.costMult;
       const firstCost = Math.floor(upg.baseCost * Math.pow(r, lvl));
       if (state.energy < firstCost) return 0;
-
       const maxByEnergy = Math.floor(Math.log((state.energy * (r - 1)) / firstCost + 1) / Math.log(r));
       const capped = Math.min(remaining, Math.max(1, maxByEnergy));
-
-      if (getClickUpgradeBulkCost(upg, capped) > state.energy) {
-        return Math.max(0, capped - 1);
-      }
+      if (getClickUpgradeBulkCost(upg, capped) > state.energy) return Math.max(0, capped - 1);
       return capped;
     }
 
@@ -2401,22 +2304,16 @@
       const lvl = state.clickUpgrades[upg.id] || 0;
       const remaining = upg.maxLevel - lvl;
       if (remaining <= 0) return { qty: 0, cost: 0 };
-
-      let qty;
-      if (clickBuyMode === 'max') {
-        qty = Math.max(1, getClickUpgradeMaxAffordable(upg));
-      } else {
-        qty = Math.min(clickBuyMode, remaining);
-      }
-      const cost = getClickUpgradeBulkCost(upg, qty);
-      return { qty, cost };
+      let qty = clickBuyMode === 'max'
+        ? Math.max(1, getClickUpgradeMaxAffordable(upg))
+        : Math.min(clickBuyMode, remaining);
+      return { qty, cost: getClickUpgradeBulkCost(upg, qty) };
     }
 
     function getClickPower() {
       const baseBonus = state.clickUpgrades.baseTap || 0;
       const ampMult = 1 + (state.clickUpgrades.clickAmp || 0) * 0.25;
       let epsBonus = (state.clickUpgrades.epsSynergy || 0) * 0.005;
-
       let base = (1 + baseBonus) * ampMult;
 
       UPGRADES_DATA.forEach(u => {
@@ -2426,7 +2323,9 @@
         }
       });
 
-      return (base + getTotalEps() * epsBonus) * getGlobalMultiplier();
+      let power = (base + getTotalEps() * epsBonus) * getGlobalMultiplier();
+      if (activeEvent.type === 'overclock') power *= 10;
+      return power;
     }
 
     function getCritChance() {
@@ -2434,6 +2333,7 @@
       UPGRADES_DATA.forEach(u => {
         if (u.type === 'crit' && state.upgrades.includes(u.id)) chance += u.add;
       });
+      if (activeEvent.type === 'overclock') chance += 0.35;
       return Math.min(1, chance);
     }
 
@@ -2458,6 +2358,69 @@
     function getClaimableDarkMatter() {
       if (state.totalEnergy < 100000) return 0;
       return Math.floor(Math.sqrt(state.totalEnergy / 100000));
+    }
+
+    // --- RANDOM EVENT ENGINE ---
+    function spawnMeteorShower() {
+      const shardCount = 5;
+      for (let i = 0; i < shardCount; i++) {
+        const shard = document.createElement('div');
+        shard.className = 'meteor-shard';
+        shard.style.left = `${12 + Math.random() * 76}vw`;
+        shard.style.top = `${16 + Math.random() * 64}vh`;
+        shard.innerHTML = `
+          <svg viewBox="0 0 80 100" width="44" height="54">
+            <polygon points="40,4 74,34 60,92 20,92 6,34" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/>
+            <polygon points="40,4 58,34 40,86 22,34" fill="#818cf8" opacity="0.75"/>
+          </svg>
+        `;
+        shard.addEventListener('click', (e) => {
+          const bonus = Math.max(40, getTotalEps() * 14 + getClickPower() * 12);
+          state.energy += bonus;
+          state.totalEnergy += bonus;
+          playTone(740, 'sine', 0.14, 0.1);
+          spawnClickVisuals(e.clientX, e.clientY, false);
+          spawnFloatingText(e.clientX, e.clientY, `💎 +${formatNum(bonus)}`, false);
+          shard.remove();
+          updateUI();
+        });
+        document.body.appendChild(shard);
+        setTimeout(() => shard.remove(), 8500);
+      }
+    }
+
+    function triggerRandomEvent() {
+      if (!settings.randomEvents) {
+        nextEventIn = 20;
+        return;
+      }
+
+      const roll = Math.random();
+      playTone(820, 'triangle', 0.25, 0.12);
+
+      if (roll < 0.25) {
+        activeEvent = { type: 'surge', timeLeft: 15 };
+        showToast('🔥 RANDOM EVENT: Quantum Surge! 7x All Production for 15s!');
+      } else if (roll < 0.50) {
+        activeEvent = { type: 'overclock', timeLeft: 12 };
+        showToast('⚡ RANDOM EVENT: Overclocked Taps! 10x Click Power & +35% Crit for 12s!');
+      } else if (roll < 0.72) {
+        activeEvent = { type: 'gravity', timeLeft: 14 };
+        showToast('🌀 RANDOM EVENT: Singularity Gravity Well! 5x Energy/sec for 14s!');
+      } else if (roll < 0.90) {
+        spawnMeteorShower();
+        showToast('☄️ RANDOM EVENT: Crystal Meteor Shower! Click the floating shards!');
+      } else {
+        // Free Energy Jackpot / Case Refund burst
+        const jackpot = Math.max(250, getTotalEps() * 45 + getClickPower() * 35);
+        state.energy += jackpot;
+        state.totalEnergy += jackpot;
+        showToast(`🎁 RANDOM EVENT: Quantum Cache Drop! +${formatNum(jackpot)} Energy!`);
+      }
+
+      nextEventIn = 22 + Math.floor(Math.random() * 14);
+      renderGenerators();
+      updateUI();
     }
 
     // --- VISUAL FX ON CLICK ---
@@ -2747,7 +2710,7 @@
       updateUI();
     }
 
-    // --- CS2 TRADE-UP CONTRACT (COMBINE 3 SKINS) ---
+    // --- CS2 TRADE-UP CONTRACT ---
     function getSelectedTradeUpRarity() {
       if (tradeupSelectedUids.length === 0) return null;
       const firstItem = state.inventory.find(i => i.uid === tradeupSelectedUids[0]);
@@ -2793,11 +2756,9 @@
     }
 
     function autoFillTradeUp() {
-      // Find the lowest rarity that has at least 3 skins in inventory
       for (const rarKey of ['mil', 'res', 'cla', 'cov']) {
         const matching = state.inventory.filter(item => SKINS_DB[item.skinId].rarity === rarKey);
         if (matching.length >= 3) {
-          // Prefer unequipped skins first
           const sorted = [...matching].sort((a, b) => (a.uid === state.equippedUid ? 1 : 0) - (b.uid === state.equippedUid ? 1 : 0));
           tradeupSelectedUids = sorted.slice(0, 3).map(i => i.uid);
           playTone(680, 'triangle', 0.08, 0.08);
@@ -2817,10 +2778,7 @@
       const candidateSkins = Object.values(SKINS_DB).filter(s => s.id !== 'default' && s.rarity === nextRarKey);
       if (candidateSkins.length === 0) return;
 
-      // Pick random skin of the next rarity tier
       const craftedSkin = candidateSkins[Math.floor(Math.random() * candidateSkins.length)];
-
-      // Calculate average wear multiplier from input skins with slight upward bias
       const inputItems = tradeupSelectedUids.map(uid => state.inventory.find(i => i.uid === uid)).filter(Boolean);
       if (inputItems.length !== 3) return;
 
@@ -2832,12 +2790,9 @@
       else chosenWear = WEAR_TIERS[3];
 
       const wasEquipped = tradeupSelectedUids.includes(state.equippedUid);
-
-      // Remove the 3 consumed skins from inventory
       state.inventory = state.inventory.filter(item => !tradeupSelectedUids.includes(item.uid));
       tradeupSelectedUids = [];
 
-      // Create new upgraded skin
       const finalMult = +(craftedSkin.bonusMult * chosenWear.mult).toFixed(2);
       const finalSell = Math.floor(craftedSkin.sellValue * chosenWear.mult);
       const newItem = {
@@ -2872,7 +2827,6 @@
     document.getElementById('tradeup-craft-btn').addEventListener('click', executeTradeUp);
 
     function renderTradeUp() {
-      // Clean up any stale UIDs
       tradeupSelectedUids = tradeupSelectedUids.filter(uid => state.inventory.some(i => i.uid === uid));
 
       const slotsEl = document.getElementById('tradeup-slots');
@@ -2928,7 +2882,6 @@
         }
       }
 
-      // Render selectable inventory pool
       poolEl.innerHTML = '';
       if (state.inventory.length === 0) {
         poolEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:18px; font-size:0.82rem;">
@@ -3000,7 +2953,6 @@
       });
     });
 
-    // Prestige
     document.getElementById('prestige-btn').addEventListener('click', () => {
       const claimable = getClaimableDarkMatter();
       if (claimable <= 0) return;
@@ -3012,7 +2964,7 @@
       state.upgrades = [];
       GENERATORS_DATA.forEach(g => state.generators[g.id] = 0);
       CLICK_UPGRADES_DATA.forEach(c => state.clickUpgrades[c.id] = 0);
-      surgeTimeLeft = 0;
+      activeEvent = { type: null, timeLeft: 0 };
 
       playTone(300, 'sawtooth', 0.3, 0.12);
       showToast(`🌌 Ascended! Gained +${claimable} Dark Matter.`);
@@ -3022,12 +2974,14 @@
 
     // --- SETTINGS MODAL CONTROLS ---
     const settingsModal = document.getElementById('settings-modal');
+    const toggleEvents = document.getElementById('toggle-events');
     const toggle3D = document.getElementById('toggle-3d');
     const toggleVfx = document.getElementById('toggle-vfx');
     const toggleSound = document.getElementById('toggle-sound');
 
     function applySettings() {
       document.body.classList.toggle('mode-3d', settings.mode3D);
+      toggleEvents.checked = settings.randomEvents;
       toggle3D.checked = settings.mode3D;
       toggleVfx.checked = settings.highVfx;
       toggleSound.checked = settings.sound;
@@ -3038,6 +2992,12 @@
     document.getElementById('close-settings').addEventListener('click', () => settingsModal.classList.remove('open'));
     settingsModal.addEventListener('click', (e) => {
       if (e.target === settingsModal) settingsModal.classList.remove('open');
+    });
+
+    toggleEvents.addEventListener('change', (e) => {
+      settings.randomEvents = e.target.checked;
+      applySettings();
+      showToast(settings.randomEvents ? '🎲 Random Events Enabled' : '⏸️ Random Events Paused');
     });
 
     toggle3D.addEventListener('change', (e) => {
@@ -3080,7 +3040,7 @@
       spawnClickVisuals(e.clientX, e.clientY, true);
 
       if (Math.random() < 0.5) {
-        surgeTimeLeft = 15;
+        activeEvent = { type: 'surge', timeLeft: 15 };
         showToast('🔥 QUANTUM SURGE! 7x Production for 15 seconds!');
       } else {
         const bonus = Math.max(50, getTotalEps() * 30 + getClickPower() * 25);
@@ -3296,13 +3256,33 @@
       document.getElementById('stat-dm').textContent = `+${state.darkMatter * 10}%`;
       document.getElementById('stat-crit').textContent = `${Math.round(getCritChance() * 100)}% (${getCritMultiplier().toFixed(1)}x)`;
 
-      // Surge UI
-      const surgeBanner = document.getElementById('surge-banner');
-      if (surgeTimeLeft > 0) {
-        surgeBanner.style.display = 'inline-block';
-        document.getElementById('surge-timer').textContent = Math.ceil(surgeTimeLeft);
+      // Active Random Event Banner
+      const banner = document.getElementById('event-banner');
+      const nextSub = document.getElementById('next-event-sub');
+
+      banner.classList.remove('overclock', 'gravity');
+      if (activeEvent.type && activeEvent.timeLeft > 0) {
+        banner.style.display = 'inline-block';
+        const sec = Math.ceil(activeEvent.timeLeft);
+        if (activeEvent.type === 'surge') {
+          banner.textContent = `🔥 7x QUANTUM SURGE ACTIVE (${sec}s)`;
+        } else if (activeEvent.type === 'overclock') {
+          banner.classList.add('overclock');
+          banner.textContent = `⚡ 10x OVERCLOCKED TAPS (${sec}s)`;
+        } else if (activeEvent.type === 'gravity') {
+          banner.classList.add('gravity');
+          banner.textContent = `🌀 5x GRAVITY WELL (${sec}s)`;
+        }
       } else {
-        surgeBanner.style.display = 'none';
+        banner.style.display = 'none';
+      }
+
+      if (!settings.randomEvents) {
+        nextSub.textContent = '⏸️ Random anomalies disabled in Settings';
+      } else if (activeEvent.type) {
+        nextSub.textContent = '✨ Anomaly in progress';
+      } else {
+        nextSub.textContent = `🎲 Next anomaly roll in ${Math.max(1, Math.ceil(nextEventIn))}s`;
       }
 
       // Prestige UI
@@ -3341,7 +3321,7 @@
         }
       });
 
-      // Case open buttons affordable state
+      // Case open buttons
       document.querySelectorAll('.btn-open-case').forEach(btn => {
         const c = CASES_DATA.find(x => x.id === btn.dataset.case);
         if (c) btn.disabled = state.energy < c.cost || isOpeningCase;
@@ -3446,8 +3426,17 @@
       const dt = (now - lastTick) / 1000;
       lastTick = now;
 
-      if (surgeTimeLeft > 0) {
-        surgeTimeLeft = Math.max(0, surgeTimeLeft - dt);
+      if (activeEvent.type && activeEvent.timeLeft > 0) {
+        activeEvent.timeLeft = Math.max(0, activeEvent.timeLeft - dt);
+        if (activeEvent.timeLeft === 0) {
+          activeEvent.type = null;
+          renderGenerators();
+        }
+      } else if (settings.randomEvents) {
+        nextEventIn -= dt;
+        if (nextEventIn <= 0) {
+          triggerRandomEvent();
+        }
       }
 
       const gained = getTotalEps() * dt;
@@ -3461,7 +3450,6 @@
       requestAnimationFrame(gameLoop);
     }
 
-    // Init
     loadGame();
     renderAll();
     scheduleGoldenCrystal();
