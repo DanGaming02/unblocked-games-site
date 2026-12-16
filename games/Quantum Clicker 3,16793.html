@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quantum Crystal Clicker — CS2 Skin & 3D Edition</title>
+  <title>Quantum Crystal Clicker — CS2 Trade-Up & 3D Edition</title>
   <style>
     :root {
       --bg-dark: #050811;
@@ -132,16 +132,16 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 1.1fr 1.25fr;
+      grid-template-columns: 1fr 1.08fr 1.32fr;
       gap: 18px;
       padding: 18px;
-      max-width: 1580px;
+      max-width: 1620px;
       width: 100%;
       margin: 0 auto;
       z-index: 5;
     }
 
-    @media (max-width: 1180px) {
+    @media (max-width: 1200px) {
       main {
         grid-template-columns: 1fr;
       }
@@ -274,7 +274,6 @@
       to { transform: scale(1.14); opacity: 1; }
     }
 
-    /* Floating Orbiting Mini Shards */
     .mini-shard {
       position: absolute;
       width: 12px;
@@ -334,7 +333,6 @@
       display: none;
     }
 
-    /* Upgraded Multi-Faceted 2D Crystal SVG */
     #crystal-2d {
       width: 174px;
       height: 196px;
@@ -358,7 +356,6 @@
       scale: 0.91;
     }
 
-    /* 3D Crystal Scene */
     #crystal-3d-container {
       display: none;
       width: 100%;
@@ -370,13 +367,8 @@
       transition: transform 0.12s ease-out;
     }
 
-    body.mode-3d #crystal-2d {
-      display: none;
-    }
-
-    body.mode-3d #crystal-3d-container {
-      display: flex;
-    }
+    body.mode-3d #crystal-2d { display: none; }
+    body.mode-3d #crystal-3d-container { display: flex; }
 
     body.mode-3d .ring-1 {
       animation: spin3DRing1 10s linear infinite;
@@ -420,7 +412,6 @@
       100% { transform: rotateX(25deg) rotateY(-65deg) rotateZ(360deg); }
     }
 
-    /* True 3D Faceted Octahedron Crystal (Skin-reactive) */
     .crystal-3d-spinner {
       width: 124px;
       height: 180px;
@@ -430,13 +421,8 @@
       transition: scale 0.08s ease;
     }
 
-    .crystal-stage:hover .crystal-3d-spinner {
-      scale: 1.08;
-    }
-
-    .crystal-stage:active .crystal-3d-spinner {
-      scale: 0.9;
-    }
+    .crystal-stage:hover .crystal-3d-spinner { scale: 1.08; }
+    .crystal-stage:active .crystal-3d-spinner { scale: 0.9; }
 
     @keyframes rotateCrystal3D {
       0% { transform: rotateX(-12deg) rotateY(0deg); }
@@ -760,22 +746,22 @@
       color: var(--red);
     }
 
-    /* Right Panel: 5 Tabs */
+    /* Right Panel: 6 Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-bottom: 14px;
     }
 
     .tab-btn {
-      padding: 8px 3px;
+      padding: 7px 4px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-muted);
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       cursor: pointer;
       transition: 0.15s;
       text-align: center;
@@ -888,13 +874,8 @@
       text-align: right;
     }
 
-    .click-upg-card.locked .click-upg-cost {
-      color: var(--red);
-    }
-
-    .click-upg-card.maxed .click-upg-cost {
-      color: var(--gold);
-    }
+    .click-upg-card.locked .click-upg-cost { color: var(--red); }
+    .click-upg-card.maxed .click-upg-cost { color: var(--gold); }
 
     /* CS2 CASES TAB */
     .case-card {
@@ -1007,6 +988,161 @@
       opacity: 0.45;
       cursor: not-allowed;
       box-shadow: none;
+    }
+
+    /* TRADE-UP CONTRACT (COMBINE SKINS) TAB */
+    .tradeup-box {
+      background: linear-gradient(160deg, rgba(22, 32, 54, 0.92), rgba(10, 15, 28, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tradeup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tradeup-header h3 {
+      font-size: 0.98rem;
+      color: #f8fafc;
+    }
+
+    .tradeup-slots-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tradeup-slot {
+      height: 82px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 2px dashed #334155;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+      position: relative;
+    }
+
+    .tradeup-slot.filled {
+      border-style: solid;
+      background: rgba(24, 34, 56, 0.95);
+    }
+
+    .tradeup-slot.filled:hover {
+      border-color: var(--red) !important;
+    }
+
+    .tradeup-slot-icon {
+      font-size: 1.5rem;
+    }
+
+    .tradeup-slot-name {
+      font-size: 0.7rem;
+      font-weight: 800;
+      margin-top: 3px;
+      line-height: 1.15;
+    }
+
+    .tradeup-slot-wear {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+    }
+
+    .tradeup-preview {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .btn-craft {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(90deg, #0ea5e9, #a855f7);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: 0.18s;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-craft:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-craft:hover:not(:disabled) {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    .tradeup-pool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .tradeup-pool-grid::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .tradeup-pool-grid::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    .pool-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .pool-item:hover:not(.disabled) {
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .pool-item.selected {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.2);
+    }
+
+    .pool-item.disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
     }
 
     /* INVENTORY TAB */
@@ -1167,7 +1303,6 @@
       box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9);
     }
 
-    /* Side vignette fade like CS2 */
     .roulette-viewport::before,
     .roulette-viewport::after {
       content: "";
@@ -1189,7 +1324,6 @@
       background: linear-gradient(-90deg, #060913 10%, transparent 100%);
     }
 
-    /* Gold Center Needle */
     .roulette-needle {
       position: absolute;
       top: 0;
@@ -1686,12 +1820,13 @@
       <div class="scroll-list" id="generators-list"></div>
     </section>
 
-    <!-- Right Column: Click Power, Cases, Inventory, Research, Prestige -->
+    <!-- Right Column: Clicks, Cases, Inventory, Trade-Up, Research, Prestige -->
     <section class="panel">
       <div class="tabs">
         <button class="tab-btn active" data-tab="clickers">👆 Clicks</button>
         <button class="tab-btn" data-tab="cases">📦 Cases</button>
         <button class="tab-btn" data-tab="inventory">🎒 Skins (<span id="inv-count-tab">0</span>)</button>
+        <button class="tab-btn" data-tab="tradeup">🔄 Trade-Up</button>
         <button class="tab-btn" data-tab="upgrades">🔬 Research</button>
         <button class="tab-btn" data-tab="prestige">🌌 Prestige</button>
       </div>
@@ -1721,6 +1856,34 @@
         <div class="scroll-list">
           <div class="inv-grid" id="inventory-grid"></div>
         </div>
+      </div>
+
+      <!-- Trade-Up Contract Tab (Combine 3 Skins -> 1 Higher Tier) -->
+      <div class="tab-content" id="tab-tradeup">
+        <div class="tradeup-box">
+          <div class="tradeup-header">
+            <h3>🔄 Quantum Trade-Up Contract</h3>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-small" id="tradeup-autofill-btn" style="padding:4px 9px; font-size:0.75rem;">⚡ Auto-Fill 3</button>
+              <button class="btn-small" id="tradeup-clear-btn" style="padding:4px 9px; font-size:0.75rem;">Clear</button>
+            </div>
+          </div>
+
+          <div class="tradeup-slots-row" id="tradeup-slots"></div>
+
+          <div class="tradeup-preview" id="tradeup-preview">
+            Select <strong>3 skins of the same rarity</strong> below to forge 1 skin of the next higher rarity tier!
+          </div>
+
+          <button class="btn-craft" id="tradeup-craft-btn" disabled>
+            Select 3 Matching Skins (0/3)
+          </button>
+        </div>
+
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; padding-left: 2px;">
+          Available Skins in Inventory (Click to add/remove):
+        </div>
+        <div class="tradeup-pool-grid" id="tradeup-pool"></div>
       </div>
 
       <!-- Research Tab -->
@@ -1795,7 +1958,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-title">🔊 Sound Effects</div>
-          <div class="setting-sub">Synthesized Web Audio feedback on clicks, CS2 roulette ticks, and rare drops.</div>
+          <div class="setting-sub">Synthesized Web Audio feedback on clicks, CS2 roulette ticks, and trade-ups.</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="toggle-sound" checked />
@@ -1821,19 +1984,21 @@
     };
 
     // --- CS2 RARITY & SKINS DATA ---
+    const RARITY_ORDER = ['mil', 'res', 'cla', 'cov', 'gold'];
+
     const RARITIES = {
-      mil:  { name: 'Mil-Spec',   color: '#4b69ff', weight: 79.92 },
-      res:  { name: 'Restricted', color: '#8847ff', weight: 15.98 },
-      cla:  { name: 'Classified', color: '#d32ce6', weight: 3.20 },
-      cov:  { name: 'Covert',     color: '#eb4b4b', weight: 0.64 },
-      gold: { name: '★ Rare Special', color: '#ffd700', weight: 0.26 }
+      mil:  { name: 'Mil-Spec',       color: '#4b69ff', weight: 79.92, next: 'res' },
+      res:  { name: 'Restricted',     color: '#8847ff', weight: 15.98, next: 'cla' },
+      cla:  { name: 'Classified',     color: '#d32ce6', weight: 3.20,  next: 'cov' },
+      cov:  { name: 'Covert',         color: '#eb4b4b', weight: 0.64,  next: 'gold' },
+      gold: { name: '★ Rare Special', color: '#ffd700', weight: 0.26,  next: null }
     };
 
     const WEAR_TIERS = [
-      { name: 'Factory New', mult: 1.25 },
+      { name: 'Factory New',  mult: 1.25 },
       { name: 'Minimal Wear', mult: 1.12 },
-      { name: 'Field-Tested', mult: 1.0 },
-      { name: 'Well-Worn', mult: 0.92 }
+      { name: 'Field-Tested', mult: 1.00 },
+      { name: 'Well-Worn',    mult: 0.92 }
     ];
 
     const SKINS_DB = {
@@ -2126,6 +2291,7 @@
     let clickBuyMode = 1;
     let surgeTimeLeft = 0;
     let isOpeningCase = false;
+    let tradeupSelectedUids = []; // Up to 3 UIDs of matching rarity
 
     // --- NUMBER FORMATTING ---
     const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
@@ -2158,7 +2324,6 @@
       document.documentElement.style.setProperty('--crystal-deep', c.deep);
       document.documentElement.style.setProperty('--crystal-aura', c.aura);
 
-      // Update 2D SVG gradient stops
       document.getElementById('grad-c2').setAttribute('stop-color', c.primary);
       document.getElementById('grad-c3').setAttribute('stop-color', c.deep);
       document.getElementById('grad-c4').setAttribute('stop-color', c.secondary);
@@ -2167,7 +2332,6 @@
       document.getElementById('grad-c8').setAttribute('stop-color', c.secondary);
       document.getElementById('grad-c9').setAttribute('stop-color', c.deep);
 
-      // Update badge
       const badge = document.getElementById('equipped-skin-badge');
       const rarColor = RARITIES[skin.rarity].color;
       badge.style.borderColor = rarColor;
@@ -2419,10 +2583,10 @@
 
     function rollWear() {
       const r = Math.random();
-      if (r < 0.12) return WEAR_TIERS[0]; // Factory New (12%)
-      if (r < 0.38) return WEAR_TIERS[1]; // Minimal Wear (26%)
-      if (r < 0.78) return WEAR_TIERS[2]; // Field-Tested (40%)
-      return WEAR_TIERS[3];               // Well-Worn (22%)
+      if (r < 0.12) return WEAR_TIERS[0];
+      if (r < 0.38) return WEAR_TIERS[1];
+      if (r < 0.78) return WEAR_TIERS[2];
+      return WEAR_TIERS[3];
     }
 
     function openCase(caseId) {
@@ -2470,13 +2634,11 @@
 
       modal.classList.add('open');
 
-      // Calculate exact offset so WIN_INDEX lands under center needle
       const viewportWidth = track.parentElement.clientWidth;
-      const itemWidth = 140; // 130px width + 10px gap
+      const itemWidth = 140;
       const jitter = (Math.random() - 0.5) * 70;
       const targetX = (WIN_INDEX * itemWidth) + 65 - (viewportWidth / 2) + jitter;
 
-      // Play CS2-style roulette tick sounds during spin
       let lastTickSlot = -1;
       const startTime = performance.now();
       const duration = 4300;
@@ -2484,7 +2646,6 @@
       function tickWatcher(now) {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / duration);
-        // Approximate cubic-bezier ease-out curve
         const eased = 1 - Math.pow(1 - progress, 3.2);
         const currentOffset = eased * targetX;
         const currentSlot = Math.floor((currentOffset + viewportWidth / 2) / itemWidth);
@@ -2500,7 +2661,6 @@
       }
       requestAnimationFrame(tickWatcher);
 
-      // Start CSS hardware-accelerated roll
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           track.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.85, 0.18, 1)`;
@@ -2508,7 +2668,6 @@
         });
       });
 
-      // Reveal drop when spin stops
       setTimeout(() => {
         const finalMult = +(winningSkin.bonusMult * winningWear.mult).toFixed(2);
         const finalSell = Math.floor(winningSkin.sellValue * winningWear.mult);
@@ -2521,7 +2680,6 @@
         };
         state.inventory.push(newItem);
 
-        // Auto-equip if nothing equipped yet
         if (!state.equippedUid) {
           state.equippedUid = newItem.uid;
           applyCrystalSkinVisuals();
@@ -2556,6 +2714,7 @@
         };
 
         renderInventory();
+        renderTradeUp();
         renderCases();
         saveGame();
       }, duration + 150);
@@ -2579,11 +2738,237 @@
         state.equippedUid = null;
         applyCrystalSkinVisuals();
       }
+      tradeupSelectedUids = tradeupSelectedUids.filter(id => id !== uid);
       state.inventory.splice(idx, 1);
       playTone(480, 'triangle', 0.1, 0.08);
       showToast(`💰 Sold ${SKINS_DB[item.skinId].name} for +${formatNum(item.sellVal)} Energy`);
       renderInventory();
+      renderTradeUp();
       updateUI();
+    }
+
+    // --- CS2 TRADE-UP CONTRACT (COMBINE 3 SKINS) ---
+    function getSelectedTradeUpRarity() {
+      if (tradeupSelectedUids.length === 0) return null;
+      const firstItem = state.inventory.find(i => i.uid === tradeupSelectedUids[0]);
+      if (!firstItem) {
+        tradeupSelectedUids = [];
+        return null;
+      }
+      return SKINS_DB[firstItem.skinId].rarity;
+    }
+
+    function toggleTradeUpItem(uid) {
+      const existingIdx = tradeupSelectedUids.indexOf(uid);
+      if (existingIdx !== -1) {
+        tradeupSelectedUids.splice(existingIdx, 1);
+        playTone(420, 'sine', 0.06, 0.06);
+        renderTradeUp();
+        return;
+      }
+
+      if (tradeupSelectedUids.length >= 3) {
+        showToast('⚠️ Trade-Up Contract holds up to 3 skins.');
+        return;
+      }
+
+      const item = state.inventory.find(i => i.uid === uid);
+      if (!item) return;
+      const itemRar = SKINS_DB[item.skinId].rarity;
+
+      if (itemRar === 'gold') {
+        showToast('★ Rare Special skins are already the highest tier!');
+        return;
+      }
+
+      const currentRar = getSelectedTradeUpRarity();
+      if (currentRar && currentRar !== itemRar) {
+        showToast(`⚠️ Must select 3 skins of ${RARITIES[currentRar].name} rarity.`);
+        return;
+      }
+
+      tradeupSelectedUids.push(uid);
+      playTone(620, 'sine', 0.06, 0.07);
+      renderTradeUp();
+    }
+
+    function autoFillTradeUp() {
+      // Find the lowest rarity that has at least 3 skins in inventory
+      for (const rarKey of ['mil', 'res', 'cla', 'cov']) {
+        const matching = state.inventory.filter(item => SKINS_DB[item.skinId].rarity === rarKey);
+        if (matching.length >= 3) {
+          // Prefer unequipped skins first
+          const sorted = [...matching].sort((a, b) => (a.uid === state.equippedUid ? 1 : 0) - (b.uid === state.equippedUid ? 1 : 0));
+          tradeupSelectedUids = sorted.slice(0, 3).map(i => i.uid);
+          playTone(680, 'triangle', 0.08, 0.08);
+          renderTradeUp();
+          return;
+        }
+      }
+      showToast('❌ Need at least 3 skins of the same rarity to auto-fill.');
+    }
+
+    function executeTradeUp() {
+      if (tradeupSelectedUids.length !== 3) return;
+      const rarKey = getSelectedTradeUpRarity();
+      if (!rarKey || !RARITIES[rarKey].next) return;
+
+      const nextRarKey = RARITIES[rarKey].next;
+      const candidateSkins = Object.values(SKINS_DB).filter(s => s.id !== 'default' && s.rarity === nextRarKey);
+      if (candidateSkins.length === 0) return;
+
+      // Pick random skin of the next rarity tier
+      const craftedSkin = candidateSkins[Math.floor(Math.random() * candidateSkins.length)];
+
+      // Calculate average wear multiplier from input skins with slight upward bias
+      const inputItems = tradeupSelectedUids.map(uid => state.inventory.find(i => i.uid === uid)).filter(Boolean);
+      if (inputItems.length !== 3) return;
+
+      const avgMultRatio = inputItems.reduce((sum, it) => sum + (it.mult / SKINS_DB[it.skinId].bonusMult), 0) / 3;
+      let chosenWear = WEAR_TIERS[2];
+      if (avgMultRatio >= 1.18) chosenWear = WEAR_TIERS[0];
+      else if (avgMultRatio >= 1.06) chosenWear = WEAR_TIERS[1];
+      else if (avgMultRatio >= 0.96) chosenWear = WEAR_TIERS[2];
+      else chosenWear = WEAR_TIERS[3];
+
+      const wasEquipped = tradeupSelectedUids.includes(state.equippedUid);
+
+      // Remove the 3 consumed skins from inventory
+      state.inventory = state.inventory.filter(item => !tradeupSelectedUids.includes(item.uid));
+      tradeupSelectedUids = [];
+
+      // Create new upgraded skin
+      const finalMult = +(craftedSkin.bonusMult * chosenWear.mult).toFixed(2);
+      const finalSell = Math.floor(craftedSkin.sellValue * chosenWear.mult);
+      const newItem = {
+        uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        skinId: craftedSkin.id,
+        wearName: chosenWear.name,
+        mult: finalMult,
+        sellVal: finalSell
+      };
+      state.inventory.push(newItem);
+
+      if (wasEquipped || !state.equippedUid) {
+        state.equippedUid = newItem.uid;
+        applyCrystalSkinVisuals();
+      }
+
+      const rarInfo = RARITIES[nextRarKey];
+      playTone(880, 'sine', 0.32, 0.14);
+      showToast(`✨ Trade-Up Success! Forged ${craftedSkin.name} (${rarInfo.name})!`);
+
+      renderInventory();
+      renderTradeUp();
+      updateUI();
+      saveGame();
+    }
+
+    document.getElementById('tradeup-autofill-btn').addEventListener('click', autoFillTradeUp);
+    document.getElementById('tradeup-clear-btn').addEventListener('click', () => {
+      tradeupSelectedUids = [];
+      renderTradeUp();
+    });
+    document.getElementById('tradeup-craft-btn').addEventListener('click', executeTradeUp);
+
+    function renderTradeUp() {
+      // Clean up any stale UIDs
+      tradeupSelectedUids = tradeupSelectedUids.filter(uid => state.inventory.some(i => i.uid === uid));
+
+      const slotsEl = document.getElementById('tradeup-slots');
+      const previewEl = document.getElementById('tradeup-preview');
+      const craftBtn = document.getElementById('tradeup-craft-btn');
+      const poolEl = document.getElementById('tradeup-pool');
+
+      slotsEl.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const uid = tradeupSelectedUids[i];
+        const slot = document.createElement('div');
+        if (uid) {
+          const item = state.inventory.find(x => x.uid === uid);
+          const skin = SKINS_DB[item.skinId];
+          const rar = RARITIES[skin.rarity];
+          slot.className = 'tradeup-slot filled';
+          slot.style.borderColor = rar.color;
+          slot.innerHTML = `
+            <div class="tradeup-slot-icon">${skin.icon}</div>
+            <div class="tradeup-slot-name" style="color:${rar.color}">${skin.name}</div>
+            <div class="tradeup-slot-wear">${item.wearName}</div>
+          `;
+          slot.onclick = () => toggleTradeUpItem(uid);
+        } else {
+          slot.className = 'tradeup-slot';
+          slot.innerHTML = `<span style="color:#475569; font-size:1.3rem;">+</span><span style="color:#64748b; font-size:0.68rem;">Slot ${i + 1}</span>`;
+        }
+        slotsEl.appendChild(slot);
+      }
+
+      const activeRarKey = getSelectedTradeUpRarity();
+      if (!activeRarKey) {
+        previewEl.innerHTML = `Select <strong>3 skins of the same rarity</strong> below to forge 1 skin of the next higher rarity tier!`;
+        craftBtn.disabled = true;
+        craftBtn.textContent = `Select 3 Matching Skins (0/3)`;
+      } else {
+        const nextRarKey = RARITIES[activeRarKey].next;
+        const nextRar = RARITIES[nextRarKey];
+        const outcomes = Object.values(SKINS_DB).filter(s => s.id !== 'default' && s.rarity === nextRarKey);
+        const outcomeNames = outcomes.map(s => `<span style="color:${nextRar.color}; font-weight:700;">${s.icon} ${s.name}</span>`).join(' &nbsp;or&nbsp; ');
+
+        previewEl.innerHTML = `
+          <div>Input Tier: <strong style="color:${RARITIES[activeRarKey].color}">${RARITIES[activeRarKey].name}</strong> (${tradeupSelectedUids.length}/3)</div>
+          <div>Possible Output (<strong style="color:${nextRar.color}">${nextRar.name}</strong>): ${outcomeNames}</div>
+        `;
+
+        if (tradeupSelectedUids.length === 3) {
+          craftBtn.disabled = false;
+          craftBtn.textContent = `⚡ Combine 3 Skins into ${nextRar.name}!`;
+        } else {
+          craftBtn.disabled = true;
+          craftBtn.textContent = `Select ${3 - tradeupSelectedUids.length} More ${RARITIES[activeRarKey].name} Skin(s)`;
+        }
+      }
+
+      // Render selectable inventory pool
+      poolEl.innerHTML = '';
+      if (state.inventory.length === 0) {
+        poolEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:18px; font-size:0.82rem;">
+          No skins in inventory yet. Open cases in <strong>📦 Cases</strong> first!
+        </div>`;
+        return;
+      }
+
+      const sorted = [...state.inventory].sort((a, b) => {
+        const rA = RARITY_ORDER.indexOf(SKINS_DB[a.skinId].rarity);
+        const rB = RARITY_ORDER.indexOf(SKINS_DB[b.skinId].rarity);
+        return rA - rB || a.mult - b.mult;
+      });
+
+      sorted.forEach(item => {
+        const skin = SKINS_DB[item.skinId];
+        const rar = RARITIES[skin.rarity];
+        const isSelected = tradeupSelectedUids.includes(item.uid);
+        const isMaxTier = skin.rarity === 'gold';
+        const wrongRarity = activeRarKey && activeRarKey !== skin.rarity;
+        const isDisabled = !isSelected && (isMaxTier || wrongRarity || tradeupSelectedUids.length >= 3);
+
+        const el = document.createElement('div');
+        el.className = 'pool-item' + (isSelected ? ' selected' : '') + (isDisabled ? ' disabled' : '');
+        el.style.borderLeftColor = rar.color;
+        el.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
+            <span style="font-size:1.25rem;">${skin.icon}</span>
+            <div style="overflow:hidden;">
+              <div style="font-size:0.78rem; font-weight:800; color:${rar.color}; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">${skin.name}</div>
+              <div style="font-size:0.66rem; color:var(--text-muted);">${item.wearName} • ${item.mult.toFixed(2)}x</div>
+            </div>
+          </div>
+          <span style="font-size:0.75rem; font-weight:800; color:${isSelected ? 'var(--accent)' : '#64748b'};">
+            ${isSelected ? '✔' : (isMaxTier ? 'MAX' : '+')}
+          </span>
+        `;
+        el.onclick = () => toggleTradeUpItem(item.uid);
+        poolEl.appendChild(el);
+      });
     }
 
     // --- BUY MODES & TABS ---
@@ -2611,6 +2996,7 @@
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        if (btn.dataset.tab === 'tradeup') renderTradeUp();
       });
     });
 
@@ -2834,7 +3220,6 @@
         return;
       }
 
-      // Sort by multiplier descending so rarest skins appear first
       const sorted = [...state.inventory].sort((a, b) => b.mult - a.mult);
 
       sorted.forEach(item => {
@@ -2982,6 +3367,7 @@
       renderClickUpgrades();
       renderCases();
       renderInventory();
+      renderTradeUp();
       renderUpgrades();
       updateUI();
     }
