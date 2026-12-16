@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quantum Crystal Clicker — 3D Edition</title>
+  <title>Quantum Crystal Clicker — CS2 Skin & 3D Edition</title>
   <style>
     :root {
-      --bg-dark: #060913;
-      --bg-panel: rgba(13, 19, 34, 0.78);
-      --bg-card: rgba(24, 34, 56, 0.85);
-      --bg-card-hover: rgba(36, 50, 80, 0.95);
+      --bg-dark: #050811;
+      --bg-panel: rgba(12, 18, 32, 0.8);
+      --bg-card: rgba(22, 32, 54, 0.88);
+      --bg-card-hover: rgba(34, 48, 78, 0.96);
       --accent: #38bdf8;
       --accent-2: #818cf8;
-      --accent-glow: rgba(56, 189, 248, 0.5);
+      --accent-glow: rgba(56, 189, 248, 0.55);
       --gold: #fbbf24;
       --purple: #c084fc;
       --green: #34d399;
@@ -20,6 +20,13 @@
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --border: rgba(71, 85, 105, 0.55);
+
+      /* CS2 Rarity Colors */
+      --rar-mil: #4b69ff;
+      --rar-res: #8847ff;
+      --rar-cla: #d32ce6;
+      --rar-cov: #eb4b4b;
+      --rar-gold: #ffd700;
     }
 
     * {
@@ -56,11 +63,11 @@
       justify-content: space-between;
       align-items: center;
       padding: 12px 24px;
-      background: rgba(10, 15, 28, 0.85);
+      background: rgba(9, 14, 26, 0.88);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       z-index: 20;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
     }
 
     .logo {
@@ -111,31 +118,30 @@
     button.btn-small:hover {
       background: var(--bg-card-hover);
       border-color: var(--accent);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
       transform: translateY(-1px);
     }
 
     button.btn-danger:hover {
       border-color: var(--red);
       color: #fca5a5;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.28);
     }
 
     /* Main Grid */
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 1.15fr 1.15fr;
+      grid-template-columns: 1fr 1.1fr 1.25fr;
       gap: 18px;
       padding: 18px;
-      max-width: 1520px;
+      max-width: 1580px;
       width: 100%;
       margin: 0 auto;
       z-index: 5;
-      transition: transform 0.5s ease;
     }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1180px) {
       main {
         grid-template-columns: 1fr;
       }
@@ -148,14 +154,14 @@
       padding: 18px;
       display: flex;
       flex-direction: column;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
       transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
     }
 
     body.mode-3d .panel {
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 25px rgba(56, 189, 248, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      border-color: rgba(56, 189, 248, 0.32);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68), 0 0 28px rgba(56, 189, 248, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
     }
 
     .panel-title {
@@ -181,18 +187,18 @@
 
     .energy-display {
       width: 100%;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.55));
-      padding: 16px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.55));
+      padding: 15px;
       border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.08);
       z-index: 3;
     }
 
     .energy-count {
       font-size: 2.35rem;
       font-weight: 900;
-      background: linear-gradient(180deg, #ffffff 15%, #38bdf8 95%);
+      background: linear-gradient(180deg, #ffffff 15%, var(--accent) 95%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 0 16px var(--accent-glow));
@@ -200,14 +206,28 @@
     }
 
     .energy-rate {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: var(--text-muted);
       margin-top: 4px;
       font-weight: 600;
     }
 
+    .equipped-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
     .surge-banner {
-      margin-top: 10px;
+      margin-top: 8px;
       padding: 6px 14px;
       border-radius: 999px;
       background: linear-gradient(90deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.4));
@@ -228,75 +248,114 @@
     /* Crystal Stage (2D + 3D) */
     .crystal-stage {
       position: relative;
-      width: 270px;
-      height: 270px;
+      width: 280px;
+      height: 280px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 12px 0;
+      margin: 10px 0;
       cursor: pointer;
-      perspective: 900px;
+      perspective: 950px;
     }
 
     .core-aura {
       position: absolute;
-      width: 190px;
-      height: 190px;
+      width: 215px;
+      height: 215px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, rgba(168, 85, 247, 0.12) 48%, transparent 72%);
+      background: radial-gradient(circle, var(--crystal-aura, rgba(56, 189, 248, 0.42)) 0%, rgba(168, 85, 247, 0.14) 48%, transparent 72%);
       pointer-events: none;
-      animation: auraBreathe 3.5s ease-in-out infinite alternate;
+      animation: auraBreathe 3.2s ease-in-out infinite alternate;
+      transition: background 0.4s ease;
     }
 
     @keyframes auraBreathe {
-      from { transform: scale(0.92); opacity: 0.75; }
-      to { transform: scale(1.12); opacity: 1; }
+      from { transform: scale(0.92); opacity: 0.78; }
+      to { transform: scale(1.14); opacity: 1; }
+    }
+
+    /* Floating Orbiting Mini Shards */
+    .mini-shard {
+      position: absolute;
+      width: 12px;
+      height: 22px;
+      background: linear-gradient(180deg, #ffffff, var(--crystal-primary, #38bdf8));
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      filter: drop-shadow(0 0 8px var(--crystal-primary, #38bdf8));
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .shard-1 { animation: orbitShard1 5.5s linear infinite; }
+    .shard-2 { animation: orbitShard2 7.2s linear infinite; }
+    .shard-3 { animation: orbitShard3 6.4s linear infinite; }
+
+    @keyframes orbitShard1 {
+      0% { transform: rotate(0deg) translateX(104px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(104px) rotate(-360deg); }
+    }
+    @keyframes orbitShard2 {
+      0% { transform: rotate(120deg) translateX(116px) rotate(-120deg) scale(0.85); }
+      100% { transform: rotate(480deg) translateX(116px) rotate(-480deg) scale(0.85); }
+    }
+    @keyframes orbitShard3 {
+      0% { transform: rotate(240deg) translateX(96px) rotate(-240deg) scale(0.75); }
+      100% { transform: rotate(600deg) translateX(96px) rotate(-600deg) scale(0.75); }
     }
 
     .orbit-ring {
       position: absolute;
       border-radius: 50%;
-      border: 1.5px dashed rgba(56, 189, 248, 0.4);
+      border: 1.5px dashed rgba(56, 189, 248, 0.42);
       pointer-events: none;
       transition: transform 0.6s ease;
     }
 
     .ring-1 {
-      width: 245px;
-      height: 245px;
+      width: 250px;
+      height: 250px;
+      border-color: var(--crystal-primary, rgba(56, 189, 248, 0.45));
+      opacity: 0.55;
       animation: spin 18s linear infinite;
     }
 
     .ring-2 {
-      width: 200px;
-      height: 200px;
-      border: 1.5px dotted rgba(192, 132, 252, 0.55);
+      width: 204px;
+      height: 204px;
+      border: 1.5px dotted var(--crystal-secondary, rgba(192, 132, 252, 0.6));
+      opacity: 0.7;
       animation: spinReverse 12s linear infinite;
     }
 
     .ring-3 {
-      width: 165px;
-      height: 165px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      width: 170px;
+      height: 170px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       display: none;
     }
 
-    /* 2D Crystal SVG */
+    /* Upgraded Multi-Faceted 2D Crystal SVG */
     #crystal-2d {
-      width: 158px;
-      height: 158px;
-      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s;
-      filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.65));
+      width: 174px;
+      height: 196px;
+      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s;
+      filter: drop-shadow(0 0 26px var(--crystal-aura, rgba(56, 189, 248, 0.75)));
       z-index: 3;
+      animation: crystalHoverFloat 3.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes crystalHoverFloat {
+      from { transform: translateY(-4px); }
+      to { transform: translateY(5px); }
     }
 
     .crystal-stage:hover #crystal-2d {
-      transform: scale(1.06);
-      filter: drop-shadow(0 0 34px rgba(56, 189, 248, 0.9));
+      scale: 1.06;
+      filter: drop-shadow(0 0 38px var(--crystal-primary, #38bdf8));
     }
 
     .crystal-stage:active #crystal-2d {
-      transform: scale(0.91);
+      scale: 0.91;
     }
 
     /* 3D Crystal Scene */
@@ -322,20 +381,18 @@
     body.mode-3d .ring-1 {
       animation: spin3DRing1 10s linear infinite;
       border-style: solid;
-      border-color: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 18px var(--crystal-aura, rgba(56, 189, 248, 0.3));
     }
 
     body.mode-3d .ring-2 {
       animation: spin3DRing2 7s linear infinite;
       border-style: dashed;
-      border-color: rgba(192, 132, 252, 0.6);
     }
 
     body.mode-3d .ring-3 {
       display: block;
       animation: spin3DRing3 5s linear infinite;
-      border-color: rgba(251, 191, 36, 0.45);
+      border-color: rgba(251, 191, 36, 0.5);
     }
 
     @keyframes spin {
@@ -363,13 +420,13 @@
       100% { transform: rotateX(25deg) rotateY(-65deg) rotateZ(360deg); }
     }
 
-    /* True 3D Faceted Octahedron Crystal */
+    /* True 3D Faceted Octahedron Crystal (Skin-reactive) */
     .crystal-3d-spinner {
-      width: 120px;
-      height: 170px;
+      width: 124px;
+      height: 180px;
       position: relative;
       transform-style: preserve-3d;
-      animation: rotateCrystal3D 9s linear infinite;
+      animation: rotateCrystal3D 8.5s linear infinite;
       transition: scale 0.08s ease;
     }
 
@@ -389,86 +446,90 @@
 
     .c-facet {
       position: absolute;
-      left: 10px;
+      left: 12px;
       width: 100px;
-      height: 85px;
+      height: 90px;
       clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
       transform-origin: 50% 100%;
       backface-visibility: visible;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.65);
     }
 
-    /* Top Pyramid Facets */
     .c-top-1 {
       top: 0;
-      background: linear-gradient(180deg, rgba(224, 242, 254, 0.95), rgba(56, 189, 248, 0.78));
-      transform: rotateY(0deg) translateZ(50px) rotateX(30deg);
+      background: linear-gradient(180deg, #ffffff, var(--crystal-primary, #38bdf8));
+      opacity: 0.92;
+      transform: rotateY(0deg) translateZ(50px) rotateX(29deg);
     }
     .c-top-2 {
       top: 0;
-      background: linear-gradient(180deg, rgba(186, 230, 253, 0.9), rgba(2, 132, 199, 0.78));
-      transform: rotateY(90deg) translateZ(50px) rotateX(30deg);
+      background: linear-gradient(180deg, #e0f2fe, var(--crystal-secondary, #0284c7));
+      opacity: 0.88;
+      transform: rotateY(90deg) translateZ(50px) rotateX(29deg);
     }
     .c-top-3 {
       top: 0;
-      background: linear-gradient(180deg, rgba(125, 211, 252, 0.88), rgba(49, 46, 129, 0.82));
-      transform: rotateY(180deg) translateZ(50px) rotateX(30deg);
+      background: linear-gradient(180deg, var(--crystal-primary, #7dd3fc), var(--crystal-deep, #312e81));
+      opacity: 0.9;
+      transform: rotateY(180deg) translateZ(50px) rotateX(29deg);
     }
     .c-top-4 {
       top: 0;
-      background: linear-gradient(180deg, rgba(192, 132, 252, 0.88), rgba(14, 165, 233, 0.78));
-      transform: rotateY(270deg) translateZ(50px) rotateX(30deg);
+      background: linear-gradient(180deg, var(--crystal-secondary, #c084fc), var(--crystal-primary, #0ea5e9));
+      opacity: 0.88;
+      transform: rotateY(270deg) translateZ(50px) rotateX(29deg);
     }
 
-    /* Bottom Pyramid Facets */
     .c-bot {
-      top: 85px;
+      top: 90px;
       clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
       transform-origin: 50% 0%;
     }
     .c-bot-1 {
-      background: linear-gradient(0deg, rgba(49, 46, 129, 0.95), rgba(2, 132, 199, 0.8));
-      transform: rotateY(0deg) translateZ(50px) rotateX(-30deg);
+      background: linear-gradient(0deg, var(--crystal-deep, #1e1b4b), var(--crystal-primary, #0284c7));
+      opacity: 0.94;
+      transform: rotateY(0deg) translateZ(50px) rotateX(-29deg);
     }
     .c-bot-2 {
-      background: linear-gradient(0deg, rgba(30, 27, 75, 0.95), rgba(56, 189, 248, 0.75));
-      transform: rotateY(90deg) translateZ(50px) rotateX(-30deg);
+      background: linear-gradient(0deg, #090d16, var(--crystal-secondary, #38bdf8));
+      opacity: 0.9;
+      transform: rotateY(90deg) translateZ(50px) rotateX(-29deg);
     }
     .c-bot-3 {
-      background: linear-gradient(0deg, rgba(88, 28, 135, 0.92), rgba(3, 105, 161, 0.82));
-      transform: rotateY(180deg) translateZ(50px) rotateX(-30deg);
+      background: linear-gradient(0deg, var(--crystal-deep, #3b0764), var(--crystal-primary, #0369a1));
+      opacity: 0.92;
+      transform: rotateY(180deg) translateZ(50px) rotateX(-29deg);
     }
     .c-bot-4 {
-      background: linear-gradient(0deg, rgba(15, 23, 42, 0.95), rgba(129, 140, 248, 0.82));
-      transform: rotateY(270deg) translateZ(50px) rotateX(-30deg);
+      background: linear-gradient(0deg, #0f172a, var(--crystal-secondary, #818cf8));
+      opacity: 0.9;
+      transform: rotateY(270deg) translateZ(50px) rotateX(-29deg);
     }
 
-    /* Inner glowing core inside 3D crystal */
     .c-core-glow {
       position: absolute;
-      top: 55px;
-      left: 30px;
+      top: 60px;
+      left: 32px;
       width: 60px;
       height: 60px;
       border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #38bdf8 55%, transparent 75%);
+      background: radial-gradient(circle, #ffffff 0%, var(--crystal-primary, #38bdf8) 55%, transparent 75%);
       filter: blur(6px);
-      transform: translateZ(0);
-      animation: corePulse 1.6s ease-in-out infinite alternate;
+      animation: corePulse 1.5s ease-in-out infinite alternate;
     }
 
     @keyframes corePulse {
-      from { transform: scale(0.85); opacity: 0.8; }
-      to { transform: scale(1.25); opacity: 1; }
+      from { transform: scale(0.85); opacity: 0.85; }
+      to { transform: scale(1.3); opacity: 1; }
     }
 
-    /* Click Shockwave & Particles */
+    /* Click Shockwave & Shard Particles */
     .shockwave {
       position: fixed;
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      border: 2px solid var(--accent);
+      border: 2px solid var(--crystal-primary, var(--accent));
       pointer-events: none;
       transform: translate(-50%, -50%) scale(0.3);
       animation: shockwaveExpand 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -481,23 +542,23 @@
     }
 
     @keyframes shockwaveExpand {
-      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.3); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(4.5); }
     }
 
     .particle {
       position: fixed;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
+      width: 8px;
+      height: 8px;
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
       pointer-events: none;
       z-index: 950;
       animation: particleFly 0.65s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
     }
 
     @keyframes particleFly {
-      0% { opacity: 1; transform: translate(0, 0) scale(1); }
-      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+      0% { opacity: 1; transform: translate(0, 0) scale(1.1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2) rotate(220deg); }
     }
 
     /* Stats Grid */
@@ -512,7 +573,7 @@
     }
 
     .stat-box {
-      background: rgba(24, 34, 56, 0.72);
+      background: rgba(22, 32, 54, 0.78);
       padding: 9px 11px;
       border-radius: 10px;
       border: 1px solid rgba(71, 85, 105, 0.5);
@@ -535,21 +596,21 @@
       pointer-events: none;
       font-weight: 900;
       font-size: 1.15rem;
-      color: #7dd3fc;
-      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.75);
+      color: #e0f2fe;
+      text-shadow: 0 2px 10px var(--crystal-aura, rgba(56, 189, 248, 0.85));
       animation: floatUp 0.9s ease-out forwards;
       z-index: 999;
     }
 
     .floating-text.crit {
       color: var(--gold);
-      font-size: 1.5rem;
-      text-shadow: 0 0 14px rgba(251, 191, 36, 0.85);
+      font-size: 1.55rem;
+      text-shadow: 0 0 16px rgba(251, 191, 36, 0.9);
     }
 
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-70px) scale(1.18); }
+      100% { opacity: 0; transform: translateY(-72px) scale(1.18); }
     }
 
     /* Golden Crystal Event */
@@ -589,7 +650,7 @@
 
     .mode-btn.active, .click-mode-btn.active {
       background: var(--accent);
-      color: #060913;
+      color: #050811;
       border-color: var(--accent);
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
     }
@@ -599,7 +660,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 7px 11px;
-      background: rgba(15, 23, 42, 0.7);
+      background: rgba(15, 23, 42, 0.72);
       border: 1px solid var(--border);
       border-radius: 9px;
       font-size: 0.8rem;
@@ -611,7 +672,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 640px;
+      max-height: 645px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -699,25 +760,26 @@
       color: var(--red);
     }
 
-    /* Right Panel: Tabs */
+    /* Right Panel: 5 Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
       margin-bottom: 14px;
     }
 
     .tab-btn {
-      padding: 8px 4px;
+      padding: 8px 3px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-muted);
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       cursor: pointer;
       transition: 0.15s;
       text-align: center;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
@@ -834,6 +896,388 @@
       color: var(--gold);
     }
 
+    /* CS2 CASES TAB */
+    .case-card {
+      background: linear-gradient(135deg, rgba(22, 32, 54, 0.95), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: 0.18s;
+    }
+
+    .case-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .case-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .case-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .case-box-art {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      background: radial-gradient(circle at top left, rgba(255,255,255,0.16), rgba(9,13,22,0.9));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
+      flex-shrink: 0;
+    }
+
+    .case-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #f8fafc;
+    }
+
+    .case-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .case-odds-bar {
+      display: flex;
+      gap: 4px;
+      height: 5px;
+      border-radius: 99px;
+      overflow: hidden;
+      background: #090d16;
+    }
+
+    .case-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .case-preview-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .skin-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 3px solid #fff;
+    }
+
+    .btn-open-case {
+      background: linear-gradient(90deg, #0284c7, #6366f1);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-open-case:hover:not(:disabled) {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    .btn-open-case:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* INVENTORY TAB */
+    .inv-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .inv-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      transition: 0.15s;
+    }
+
+    .inv-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .inv-card.equipped {
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+      background: rgba(30, 48, 82, 0.95);
+    }
+
+    .inv-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .inv-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .inv-name {
+      font-weight: 800;
+      font-size: 0.85rem;
+      line-height: 1.2;
+    }
+
+    .inv-wear {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .inv-bonus {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 3px 7px;
+      border-radius: 5px;
+    }
+
+    .inv-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .inv-btns button {
+      flex: 1;
+      padding: 5px 6px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-main);
+      transition: 0.15s;
+    }
+
+    .inv-btns button.btn-equip.active {
+      background: var(--accent);
+      color: #050811;
+      border-color: var(--accent);
+    }
+
+    .inv-btns button.btn-sell:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* CS2 ROULETTE UNBOXING MODAL */
+    .case-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1800;
+      padding: 16px;
+    }
+
+    .case-modal-backdrop.open {
+      display: flex;
+    }
+
+    .case-modal-box {
+      background: linear-gradient(180deg, #111827 0%, #090d16 100%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 760px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(56, 189, 248, 0.18);
+    }
+
+    .case-modal-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      margin-bottom: 18px;
+      color: #f8fafc;
+    }
+
+    .roulette-viewport {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      background: #060913;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Side vignette fade like CS2 */
+    .roulette-viewport::before,
+    .roulette-viewport::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 90px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .roulette-viewport::before {
+      left: 0;
+      background: linear-gradient(90deg, #060913 10%, transparent 100%);
+    }
+
+    .roulette-viewport::after {
+      right: 0;
+      background: linear-gradient(-90deg, #060913 10%, transparent 100%);
+    }
+
+    /* Gold Center Needle */
+    .roulette-needle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: var(--gold);
+      transform: translateX(-50%);
+      z-index: 5;
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    .roulette-needle::before {
+      content: "▼";
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--gold);
+      font-size: 0.85rem;
+    }
+
+    .roulette-track {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 10px;
+      padding-left: 10px;
+      will-change: transform;
+    }
+
+    .roulette-item {
+      width: 130px;
+      height: 128px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-bottom-width: 5px;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .roulette-icon {
+      font-size: 2.1rem;
+      margin-bottom: 6px;
+    }
+
+    .roulette-name {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+
+    .roulette-rarity {
+      font-size: 0.65rem;
+      font-weight: 700;
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+
+    .unbox-result {
+      margin-top: 18px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .result-banner {
+      font-size: 1.2rem;
+      font-weight: 900;
+      animation: modalPop 0.28s ease-out;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
     /* Research Cards */
     .upgrade-card {
       background: var(--bg-card);
@@ -931,44 +1375,6 @@
     .btn-prestige:hover:not(:disabled) {
       filter: brightness(1.15);
       box-shadow: 0 0 18px rgba(147, 51, 234, 0.5);
-    }
-
-    /* Achievements */
-    .ach-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
-    .ach-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 8px;
-      background: rgba(30, 41, 59, 0.45);
-      border: 1px solid var(--border);
-      opacity: 0.45;
-    }
-
-    .ach-item.unlocked {
-      opacity: 1;
-      border-color: var(--gold);
-      background: rgba(251, 191, 36, 0.1);
-    }
-
-    .ach-icon {
-      font-size: 1.4rem;
-    }
-
-    .ach-name {
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-
-    .ach-desc {
-      font-size: 0.76rem;
-      color: var(--text-muted);
     }
 
     /* Settings Modal */
@@ -1120,18 +1526,18 @@
       position: fixed;
       bottom: 20px;
       right: 20px;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid var(--accent);
       color: var(--text-main);
       padding: 12px 18px;
       border-radius: 10px;
       font-size: 0.88rem;
       font-weight: 600;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.65);
       transform: translateY(120px);
       opacity: 0;
       transition: all 0.3s ease;
-      z-index: 2000;
+      z-index: 2500;
     }
 
     #toast.show {
@@ -1173,6 +1579,9 @@
           <span id="eps-display">0</span> Energy / sec &nbsp;•&nbsp;
           <span id="epc-display">1</span> / click
         </div>
+        <div class="equipped-badge" id="equipped-skin-badge">
+          💎 Skin: Standard Quantum (1.00x)
+        </div>
         <div class="surge-banner" id="surge-banner">🔥 7x QUANTUM SURGE ACTIVE (<span id="surge-timer">15</span>s)</div>
       </div>
 
@@ -1181,24 +1590,51 @@
         <div class="orbit-ring ring-1"></div>
         <div class="orbit-ring ring-2"></div>
         <div class="orbit-ring ring-3"></div>
+        <div class="mini-shard shard-1"></div>
+        <div class="mini-shard shard-2"></div>
+        <div class="mini-shard shard-3"></div>
 
-        <!-- 2D Crystal Graphic -->
-        <svg id="crystal-2d" viewBox="0 0 200 200">
+        <!-- High-Detail Multi-Faceted 2D Crystal SVG -->
+        <svg id="crystal-2d" viewBox="0 0 220 250">
           <defs>
-            <linearGradient id="cGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#bae6fd" />
-              <stop offset="45%" stop-color="#0284c7" />
-              <stop offset="100%" stop-color="#312e81" />
+            <linearGradient id="cOuterLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" id="grad-c1" stop-color="#e0f2fe" />
+              <stop offset="55%" id="grad-c2" stop-color="#38bdf8" />
+              <stop offset="100%" id="grad-c3" stop-color="#1e1b4b" />
             </linearGradient>
-            <linearGradient id="cGrad2" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#f0f9ff" stop-opacity="0.98" />
+            <linearGradient id="cOuterRight" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" id="grad-c4" stop-color="#7dd3fc" />
+              <stop offset="50%" id="grad-c5" stop-color="#0284c7" />
+              <stop offset="100%" id="grad-c6" stop-color="#0f172a" />
+            </linearGradient>
+            <linearGradient id="cCenterTop" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+              <stop offset="100%" id="grad-c7" stop-color="#38bdf8" stop-opacity="0.85" />
+            </linearGradient>
+            <linearGradient id="cCenterBot" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" id="grad-c8" stop-color="#0284c7" stop-opacity="0.9" />
+              <stop offset="100%" id="grad-c9" stop-color="#312e81" stop-opacity="0.98" />
             </linearGradient>
           </defs>
-          <polygon points="100,8 168,65 142,188 58,188 32,65" fill="url(#cGrad1)" stroke="#e0f2fe" stroke-width="3"/>
-          <polygon points="100,8 136,65 100,178 64,65" fill="url(#cGrad2)" opacity="0.8"/>
-          <polyline points="32,65 100,88 168,65" fill="none" stroke="#f0f9ff" stroke-width="2" opacity="0.75"/>
-          <line x1="100" y1="8" x2="100" y2="188" stroke="#ffffff" stroke-width="1.5" opacity="0.65"/>
+
+          <!-- Outer Crown & Base Facets -->
+          <polygon points="110,8 42,76 74,88" fill="url(#cOuterLeft)" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.7"/>
+          <polygon points="110,8 178,76 146,88" fill="url(#cOuterRight)" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.5"/>
+          <polygon points="42,76 42,168 74,154 74,88" fill="url(#cOuterLeft)" opacity="0.9"/>
+          <polygon points="178,76 178,168 146,154 146,88" fill="url(#cOuterRight)" opacity="0.85"/>
+          <polygon points="42,168 110,242 74,154" fill="url(#cCenterBot)" opacity="0.95"/>
+          <polygon points="178,168 110,242 146,154" fill="url(#cOuterRight)" opacity="0.95"/>
+
+          <!-- Inner Core Table Facets -->
+          <polygon points="110,8 74,88 146,88" fill="url(#cCenterTop)"/>
+          <polygon points="74,88 146,88 146,154 74,154" fill="url(#cOuterLeft)" opacity="0.78"/>
+          <polygon points="74,154 146,154 110,242" fill="url(#cCenterBot)"/>
+
+          <!-- Specular Highlight Lines & Edge Reflections -->
+          <polyline points="42,76 74,88 146,88 178,76" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.85"/>
+          <polyline points="42,168 74,154 146,154 178,168" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.65"/>
+          <line x1="110" y1="8" x2="110" y2="242" stroke="#ffffff" stroke-width="1.2" opacity="0.45"/>
+          <polygon points="110,8 178,76 178,168 110,242 42,168 42,76" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-opacity="0.75"/>
         </svg>
 
         <!-- True 3D Faceted Octahedron Crystal -->
@@ -1250,16 +1686,17 @@
       <div class="scroll-list" id="generators-list"></div>
     </section>
 
-    <!-- Right Column: Click Power, Research, Prestige, Milestones -->
+    <!-- Right Column: Click Power, Cases, Inventory, Research, Prestige -->
     <section class="panel">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="clickers">👆 Click Power</button>
+        <button class="tab-btn active" data-tab="clickers">👆 Clicks</button>
+        <button class="tab-btn" data-tab="cases">📦 Cases</button>
+        <button class="tab-btn" data-tab="inventory">🎒 Skins (<span id="inv-count-tab">0</span>)</button>
         <button class="tab-btn" data-tab="upgrades">🔬 Research</button>
         <button class="tab-btn" data-tab="prestige">🌌 Prestige</button>
-        <button class="tab-btn" data-tab="achievements">🏆 Milestones</button>
       </div>
 
-      <!-- Click Power Tab with Bulk Buy Controls -->
+      <!-- Click Power Tab -->
       <div class="tab-content active" id="tab-clickers">
         <div class="click-toolbar">
           <span>Bulk Upgrade Amount:</span>
@@ -1272,6 +1709,20 @@
         <div class="scroll-list" id="click-upgrades-list"></div>
       </div>
 
+      <!-- CS2 Cases Tab -->
+      <div class="tab-content scroll-list" id="tab-cases"></div>
+
+      <!-- Inventory Tab -->
+      <div class="tab-content" id="tab-inventory">
+        <div class="inv-summary">
+          <span>Equipped Skin gives global multiplier</span>
+          <span id="inv-total-value">Total Value: 0</span>
+        </div>
+        <div class="scroll-list">
+          <div class="inv-grid" id="inventory-grid"></div>
+        </div>
+      </div>
+
       <!-- Research Tab -->
       <div class="tab-content scroll-list" id="tab-upgrades"></div>
 
@@ -1281,7 +1732,7 @@
           <h3>Collapse & Ascend</h3>
           <p>
             Reset your Energy, Click Upgrades, Generators, and Research to harvest <strong>Dark Matter</strong>.
-            Each unit of Dark Matter grants a permanent <strong>+10% boost</strong> to all energy production.
+            Your <strong>Crystal Skin Inventory</strong> stays with you forever!
           </p>
           <div class="dark-matter-stat">
             Current: <span id="dm-current">0</span> DM<br/>
@@ -1294,13 +1745,22 @@
           </button>
         </div>
       </div>
-
-      <!-- Milestones Tab -->
-      <div class="tab-content scroll-list" id="tab-achievements">
-        <div class="ach-grid" id="achievements-list"></div>
-      </div>
     </section>
   </main>
+
+  <!-- CS2 Unboxing Roulette Modal -->
+  <div class="case-modal-backdrop" id="case-modal">
+    <div class="case-modal-box">
+      <div class="case-modal-title" id="case-modal-title">📦 UNLOCKING CONTAINER...</div>
+      <div class="roulette-viewport">
+        <div class="roulette-needle"></div>
+        <div class="roulette-track" id="roulette-track"></div>
+      </div>
+      <div class="unbox-result" id="unbox-result">
+        <div style="color: var(--text-muted); font-size: 0.9rem;">Rolling quantum probabilities...</div>
+      </div>
+    </div>
+  </div>
 
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settings-modal">
@@ -1324,7 +1784,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-title">✨ High Visual Effects & Particles</div>
-          <div class="setting-sub">Enables cosmic nebula background, energy warp stars, shockwaves, and click particles.</div>
+          <div class="setting-sub">Enables cosmic nebula background, energy warp stars, shockwaves, and shard particles.</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="toggle-vfx" checked />
@@ -1335,7 +1795,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-title">🔊 Sound Effects</div>
-          <div class="setting-sub">Synthesized Web Audio feedback on clicks, upgrades, and golden crystals.</div>
+          <div class="setting-sub">Synthesized Web Audio feedback on clicks, CS2 roulette ticks, and rare drops.</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="toggle-sound" checked />
@@ -1360,6 +1820,107 @@
       sound: true
     };
 
+    // --- CS2 RARITY & SKINS DATA ---
+    const RARITIES = {
+      mil:  { name: 'Mil-Spec',   color: '#4b69ff', weight: 79.92 },
+      res:  { name: 'Restricted', color: '#8847ff', weight: 15.98 },
+      cla:  { name: 'Classified', color: '#d32ce6', weight: 3.20 },
+      cov:  { name: 'Covert',     color: '#eb4b4b', weight: 0.64 },
+      gold: { name: '★ Rare Special', color: '#ffd700', weight: 0.26 }
+    };
+
+    const WEAR_TIERS = [
+      { name: 'Factory New', mult: 1.25 },
+      { name: 'Minimal Wear', mult: 1.12 },
+      { name: 'Field-Tested', mult: 1.0 },
+      { name: 'Well-Worn', mult: 0.92 }
+    ];
+
+    const SKINS_DB = {
+      default: {
+        id: 'default', name: 'Standard Quantum', icon: '💎', rarity: 'mil',
+        bonusMult: 1.0, sellValue: 0,
+        colors: { primary: '#38bdf8', secondary: '#818cf8', deep: '#1e1b4b', aura: 'rgba(56, 189, 248, 0.45)' }
+      },
+      // Case 1: Prisma Quantum Case
+      cobalt_mesh: {
+        id: 'cobalt_mesh', name: 'Cobalt Mesh', icon: '🔷', rarity: 'mil',
+        bonusMult: 1.15, sellValue: 60,
+        colors: { primary: '#3b82f6', secondary: '#1d4ed8', deep: '#172554', aura: 'rgba(59, 130, 246, 0.5)' }
+      },
+      toxic_isotope: {
+        id: 'toxic_isotope', name: 'Toxic Isotope', icon: '🧪', rarity: 'mil',
+        bonusMult: 1.20, sellValue: 75,
+        colors: { primary: '#22c55e', secondary: '#84cc16', deep: '#052e16', aura: 'rgba(34, 197, 94, 0.5)' }
+      },
+      amethyst_pulse: {
+        id: 'amethyst_pulse', name: 'Amethyst Pulse', icon: '🔮', rarity: 'res',
+        bonusMult: 1.45, sellValue: 220,
+        colors: { primary: '#a855f7', secondary: '#6366f1', deep: '#2e1065', aura: 'rgba(168, 85, 247, 0.55)' }
+      },
+      hyper_beast: {
+        id: 'hyper_beast', name: 'Hyper Prism', icon: '🦄', rarity: 'cla',
+        bonusMult: 2.0, sellValue: 750,
+        colors: { primary: '#ec4899', secondary: '#06b6d4', deep: '#500724', aura: 'rgba(236, 72, 153, 0.6)' }
+      },
+      crimson_web: {
+        id: 'crimson_web', name: 'Crimson Web', icon: '🕸️', rarity: 'cov',
+        bonusMult: 3.2, sellValue: 2500,
+        colors: { primary: '#ef4444', secondary: '#991b1b', deep: '#450a0a', aura: 'rgba(239, 68, 68, 0.65)' }
+      },
+      karambit_fade: {
+        id: 'karambit_fade', name: '★ Quantum Fade', icon: '🌈', rarity: 'gold',
+        bonusMult: 6.0, sellValue: 12000,
+        colors: { primary: '#fbbf24', secondary: '#f43f5e', deep: '#4c0519', aura: 'rgba(251, 191, 36, 0.75)' }
+      },
+
+      // Case 2: Singularity Chroma Case
+      solar_flare: {
+        id: 'solar_flare', name: 'Solar Flare', icon: '🔥', rarity: 'mil',
+        bonusMult: 1.35, sellValue: 1800,
+        colors: { primary: '#f97316', secondary: '#facc15', deep: '#431407', aura: 'rgba(249, 115, 22, 0.55)' }
+      },
+      glacier_ice: {
+        id: 'glacier_ice', name: 'Glacier Core', icon: '❄️', rarity: 'res',
+        bonusMult: 1.85, sellValue: 5500,
+        colors: { primary: '#67e8f9', secondary: '#e0f2fe', deep: '#083344', aura: 'rgba(103, 232, 249, 0.6)' }
+      },
+      neon_rider: {
+        id: 'neon_rider', name: 'Neon Rider', icon: '🏍️', rarity: 'cla',
+        bonusMult: 2.8, sellValue: 18000,
+        colors: { primary: '#f472b6', secondary: '#38bdf8', deep: '#3b0764', aura: 'rgba(244, 114, 182, 0.65)' }
+      },
+      asiimov: {
+        id: 'asiimov', name: 'Asiimov Reactor', icon: '🚀', rarity: 'cov',
+        bonusMult: 4.5, sellValue: 55000,
+        colors: { primary: '#fb923c', secondary: '#f8fafc', deep: '#1e293b', aura: 'rgba(251, 146, 60, 0.7)' }
+      },
+      dragon_lore: {
+        id: 'dragon_lore', name: '★ Dragon Lore Core', icon: '🐉', rarity: 'gold',
+        bonusMult: 10.0, sellValue: 250000,
+        colors: { primary: '#ffd700', secondary: '#b45309', deep: '#451a03', aura: 'rgba(255, 215, 0, 0.85)' }
+      }
+    };
+
+    const CASES_DATA = [
+      {
+        id: 'prisma_case',
+        name: 'Prisma Quantum Case',
+        icon: '🧰',
+        cost: 250,
+        desc: 'Standard issue crystal container. Chance for ★ Quantum Fade!',
+        pool: ['cobalt_mesh', 'toxic_isotope', 'amethyst_pulse', 'hyper_beast', 'crimson_web', 'karambit_fade']
+      },
+      {
+        id: 'chroma_case',
+        name: 'Singularity Chroma Case',
+        icon: '💼',
+        cost: 12000,
+        desc: 'High-energy exotic container. Chance for ★ Dragon Lore Core!',
+        pool: ['solar_flare', 'glacier_ice', 'neon_rider', 'asiimov', 'dragon_lore']
+      }
+    ];
+
     // --- ANIMATED COSMIC CANVAS BACKGROUND ---
     const bgCanvas = document.getElementById('bg-canvas');
     const bgCtx = bgCanvas.getContext('2d');
@@ -1374,11 +1935,11 @@
     resizeCanvas();
 
     function initStars() {
-      stars = Array.from({ length: 130 }, () => ({
+      stars = Array.from({ length: 145 }, () => ({
         x: Math.random() * bgCanvas.width,
         y: Math.random() * bgCanvas.height,
         z: Math.random() * 2 + 0.4,
-        r: Math.random() * 1.8 + 0.4,
+        r: Math.random() * 1.9 + 0.4,
         hue: Math.random() > 0.3 ? 198 : 270
       }));
     }
@@ -1387,33 +1948,30 @@
     function renderBackground() {
       bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
 
-      // Base deep space gradient
       const grad = bgCtx.createRadialGradient(
         bgCanvas.width * 0.5, bgCanvas.height * 0.25, 40,
         bgCanvas.width * 0.5, bgCanvas.height * 0.5, Math.max(bgCanvas.width, bgCanvas.height) * 0.85
       );
-      grad.addColorStop(0, settings.mode3D ? '#111d3a' : '#0f172a');
-      grad.addColorStop(0.55, '#070b16');
-      grad.addColorStop(1, '#03050a');
+      grad.addColorStop(0, settings.mode3D ? '#111d3a' : '#0d1528');
+      grad.addColorStop(0.55, '#060a14');
+      grad.addColorStop(1, '#020409');
       bgCtx.fillStyle = grad;
       bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
 
       if (!settings.highVfx) return;
 
-      // Subtle glowing nebula clouds
-      const neb1 = bgCtx.createRadialGradient(bgCanvas.width * 0.22, bgCanvas.height * 0.35, 10, bgCanvas.width * 0.22, bgCanvas.height * 0.35, 340);
-      neb1.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+      const neb1 = bgCtx.createRadialGradient(bgCanvas.width * 0.22, bgCanvas.height * 0.35, 10, bgCanvas.width * 0.22, bgCanvas.height * 0.35, 360);
+      neb1.addColorStop(0, 'rgba(56, 189, 248, 0.09)');
       neb1.addColorStop(1, 'transparent');
       bgCtx.fillStyle = neb1;
       bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
 
-      const neb2 = bgCtx.createRadialGradient(bgCanvas.width * 0.78, bgCanvas.height * 0.65, 10, bgCanvas.width * 0.78, bgCanvas.height * 0.65, 380);
-      neb2.addColorStop(0, 'rgba(168, 85, 247, 0.08)');
+      const neb2 = bgCtx.createRadialGradient(bgCanvas.width * 0.78, bgCanvas.height * 0.65, 10, bgCanvas.width * 0.78, bgCanvas.height * 0.65, 400);
+      neb2.addColorStop(0, 'rgba(168, 85, 247, 0.09)');
       neb2.addColorStop(1, 'transparent');
       bgCtx.fillStyle = neb2;
       bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
 
-      // Moving stars
       const speedMult = (settings.mode3D ? 1.8 : 0.7) + warpBoost;
       warpBoost = Math.max(0, warpBoost - 0.15);
 
@@ -1422,7 +1980,6 @@
 
       stars.forEach(s => {
         if (settings.mode3D) {
-          // 3D radial starfield tunnel effect
           const dx = s.x - cx;
           const dy = s.y - cy;
           s.x += dx * 0.004 * s.z * speedMult;
@@ -1432,7 +1989,6 @@
             s.y = cy + (Math.random() - 0.5) * 260;
           }
         } else {
-          // Gentle upward drift
           s.y -= 0.25 * s.z * speedMult;
           if (s.y < 0) {
             s.y = bgCanvas.height;
@@ -1504,53 +2060,33 @@
 
     const CLICK_UPGRADES_DATA = [
       {
-        id: 'baseTap',
-        name: 'Plasma Strike',
-        icon: '⚡',
+        id: 'baseTap', name: 'Plasma Strike', icon: '⚡',
         desc: 'Increases base Energy per click by +1 per level.',
-        baseCost: 10,
-        costMult: 1.35,
-        maxLevel: Infinity,
+        baseCost: 10, costMult: 1.35, maxLevel: Infinity,
         getEffectText: (lvl) => `Current Bonus: +${formatNum(lvl)} Base Click Power`
       },
       {
-        id: 'clickAmp',
-        name: 'Kinetic Amplifier',
-        icon: '🧤',
+        id: 'clickAmp', name: 'Kinetic Amplifier', icon: '🧤',
         desc: 'Multiplies total click power by +25% per level.',
-        baseCost: 75,
-        costMult: 1.65,
-        maxLevel: Infinity,
+        baseCost: 75, costMult: 1.65, maxLevel: Infinity,
         getEffectText: (lvl) => `Current Multiplier: ${(1 + lvl * 0.25).toFixed(2)}x`
       },
       {
-        id: 'epsSynergy',
-        name: 'Harmonic Conduit',
-        icon: '🔗',
+        id: 'epsSynergy', name: 'Harmonic Conduit', icon: '🔗',
         desc: 'Adds +0.5% of your Energy/sec to every click.',
-        baseCost: 500,
-        costMult: 1.85,
-        maxLevel: 40,
+        baseCost: 500, costMult: 1.85, maxLevel: 40,
         getEffectText: (lvl) => `Current Synergy: +${(lvl * 0.5).toFixed(1)}% of EPS`
       },
       {
-        id: 'critRate',
-        name: 'Quantum Focus',
-        icon: '🎯',
+        id: 'critRate', name: 'Quantum Focus', icon: '🎯',
         desc: 'Increases Critical Click chance by +2% per level.',
-        baseCost: 350,
-        costMult: 1.9,
-        maxLevel: 25,
+        baseCost: 350, costMult: 1.9, maxLevel: 25,
         getEffectText: (lvl) => `Current Crit Chance: +${lvl * 2}%`
       },
       {
-        id: 'critPower',
-        name: 'Supernova Overload',
-        icon: '💥',
+        id: 'critPower', name: 'Supernova Overload', icon: '💥',
         desc: 'Increases Critical Click multiplier by +1.5x per level.',
-        baseCost: 1200,
-        costMult: 2.1,
-        maxLevel: 30,
+        baseCost: 1200, costMult: 2.1, maxLevel: 30,
         getEffectText: (lvl) => `Current Crit Bonus: +${(lvl * 1.5).toFixed(1)}x`
       }
     ];
@@ -1569,16 +2105,6 @@
       { id: 'global2', name: 'Chrono-Stabilizer', desc: 'All production increased by +50%.', cost: 50000000, type: 'global', mult: 1.5, req: () => state.totalEnergy >= 15000000 }
     ];
 
-    const ACHIEVEMENTS_DATA = [
-      { id: 'a1', name: 'First Spark', desc: 'Click the crystal 1 time.', icon: '✨', check: () => state.totalClicks >= 1 },
-      { id: 'a2', name: 'Button Masher', desc: 'Click the crystal 250 times.', icon: '👆', check: () => state.totalClicks >= 250 },
-      { id: 'a3', name: 'Automation Begins', desc: 'Own your first generator.', icon: '🤖', check: () => totalOwnedGenerators() >= 1 },
-      { id: 'a4', name: 'Industrialist', desc: 'Own 50 total generators.', icon: '🏭', check: () => totalOwnedGenerators() >= 50 },
-      { id: 'a5', name: 'Kilowatt Club', desc: 'Accumulate 1,000 total energy.', icon: '🔋', check: () => state.totalEnergy >= 1000 },
-      { id: 'a6', name: 'Megawatt Mogul', desc: 'Accumulate 1,000,000 total energy.', icon: '⚡', check: () => state.totalEnergy >= 1000000 },
-      { id: 'a7', name: 'Beyond Reality', desc: 'Ascend and obtain Dark Matter.', icon: '🌌', check: () => state.darkMatter >= 1 }
-    ];
-
     // --- STATE ---
     let state = {
       energy: 0,
@@ -1588,7 +2114,8 @@
       generators: {},
       clickUpgrades: {},
       upgrades: [],
-      achievements: [],
+      inventory: [], // { uid, skinId, wearName, mult, sellVal }
+      equippedUid: null,
       lastSave: Date.now()
     };
 
@@ -1598,6 +2125,7 @@
     let buyMode = 1;
     let clickBuyMode = 1;
     let surgeTimeLeft = 0;
+    let isOpeningCase = false;
 
     // --- NUMBER FORMATTING ---
     const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
@@ -1609,13 +2137,50 @@
       return scaled.toFixed(2) + SUFFIXES[tier];
     }
 
+    // --- EQUIPPED SKIN VISUALS & MULTIPLIER ---
+    function getEquippedItem() {
+      if (!state.equippedUid) return null;
+      return state.inventory.find(item => item.uid === state.equippedUid) || null;
+    }
+
+    function getSkinMultiplier() {
+      const eq = getEquippedItem();
+      return eq ? eq.mult : 1.0;
+    }
+
+    function applyCrystalSkinVisuals() {
+      const eq = getEquippedItem();
+      const skin = eq ? SKINS_DB[eq.skinId] : SKINS_DB.default;
+      const c = skin.colors;
+
+      document.documentElement.style.setProperty('--crystal-primary', c.primary);
+      document.documentElement.style.setProperty('--crystal-secondary', c.secondary);
+      document.documentElement.style.setProperty('--crystal-deep', c.deep);
+      document.documentElement.style.setProperty('--crystal-aura', c.aura);
+
+      // Update 2D SVG gradient stops
+      document.getElementById('grad-c2').setAttribute('stop-color', c.primary);
+      document.getElementById('grad-c3').setAttribute('stop-color', c.deep);
+      document.getElementById('grad-c4').setAttribute('stop-color', c.secondary);
+      document.getElementById('grad-c5').setAttribute('stop-color', c.primary);
+      document.getElementById('grad-c7').setAttribute('stop-color', c.primary);
+      document.getElementById('grad-c8').setAttribute('stop-color', c.secondary);
+      document.getElementById('grad-c9').setAttribute('stop-color', c.deep);
+
+      // Update badge
+      const badge = document.getElementById('equipped-skin-badge');
+      const rarColor = RARITIES[skin.rarity].color;
+      badge.style.borderColor = rarColor;
+      badge.innerHTML = `${skin.icon} Skin: <span style="color:${rarColor}">${skin.name}</span> (${getSkinMultiplier().toFixed(2)}x)`;
+    }
+
     // --- CALCULATIONS ---
     function getDarkMatterMultiplier() {
       return 1 + state.darkMatter * 0.1;
     }
 
     function getGlobalMultiplier() {
-      let mult = getDarkMatterMultiplier();
+      let mult = getDarkMatterMultiplier() * getSkinMultiplier();
       UPGRADES_DATA.forEach(u => {
         if (u.type === 'global' && state.upgrades.includes(u.id)) mult *= u.mult;
       });
@@ -1726,10 +2291,6 @@
       return Math.floor(Math.log((state.energy * (r - 1)) / firstCost + 1) / Math.log(r));
     }
 
-    function totalOwnedGenerators() {
-      return Object.values(state.generators).reduce((a, b) => a + b, 0);
-    }
-
     function getClaimableDarkMatter() {
       if (state.totalEnergy < 100000) return 0;
       return Math.floor(Math.sqrt(state.totalEnergy / 100000));
@@ -1739,10 +2300,11 @@
     function spawnClickVisuals(x, y, isCrit) {
       if (!settings.highVfx) return;
 
-      // Warp speed boost in background
-      warpBoost = Math.min(5, warpBoost + (isCrit ? 2.5 : 0.8));
+      const eq = getEquippedItem();
+      const skin = eq ? SKINS_DB[eq.skinId] : SKINS_DB.default;
 
-      // Shockwave ring
+      warpBoost = Math.min(5, warpBoost + (isCrit ? 2.6 : 0.85));
+
       const wave = document.createElement('div');
       wave.className = 'shockwave' + (isCrit ? ' crit' : '');
       wave.style.left = `${x}px`;
@@ -1750,17 +2312,17 @@
       document.body.appendChild(wave);
       setTimeout(() => wave.remove(), 550);
 
-      // Particle burst
-      const count = isCrit ? 14 : 7;
+      const count = isCrit ? 16 : 8;
       for (let i = 0; i < count; i++) {
         const p = document.createElement('div');
         p.className = 'particle';
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const dist = (isCrit ? 75 : 45) + Math.random() * 40;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const dist = (isCrit ? 80 : 48) + Math.random() * 42;
         p.style.left = `${x}px`;
         p.style.top = `${y}px`;
-        p.style.background = isCrit ? '#fbbf24' : (i % 2 === 0 ? '#38bdf8' : '#c084fc');
-        p.style.boxShadow = `0 0 8px ${isCrit ? '#fbbf24' : '#38bdf8'}`;
+        const col = isCrit ? '#fbbf24' : (i % 2 === 0 ? skin.colors.primary : skin.colors.secondary);
+        p.style.background = col;
+        p.style.boxShadow = `0 0 10px ${col}`;
         p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
         p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
         document.body.appendChild(p);
@@ -1839,7 +2401,192 @@
       }
     }
 
-    // Generator Buy Mode buttons
+    // --- CS2 CASE OPENING LOGIC ---
+    function rollSkinFromPool(poolIds) {
+      const poolSkins = poolIds.map(id => SKINS_DB[id]);
+      const weighted = poolSkins.map(s => ({
+        skin: s,
+        weight: RARITIES[s.rarity].weight
+      }));
+      const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+      let r = Math.random() * totalWeight;
+      for (const item of weighted) {
+        if (r < item.weight) return item.skin;
+        r -= item.weight;
+      }
+      return weighted[0].skin;
+    }
+
+    function rollWear() {
+      const r = Math.random();
+      if (r < 0.12) return WEAR_TIERS[0]; // Factory New (12%)
+      if (r < 0.38) return WEAR_TIERS[1]; // Minimal Wear (26%)
+      if (r < 0.78) return WEAR_TIERS[2]; // Field-Tested (40%)
+      return WEAR_TIERS[3];               // Well-Worn (22%)
+    }
+
+    function openCase(caseId) {
+      if (isOpeningCase) return;
+      const caseObj = CASES_DATA.find(c => c.id === caseId);
+      if (!caseObj || state.energy < caseObj.cost) return;
+
+      state.energy -= caseObj.cost;
+      isOpeningCase = true;
+      updateUI();
+
+      const modal = document.getElementById('case-modal');
+      const track = document.getElementById('roulette-track');
+      const resultBox = document.getElementById('unbox-result');
+      document.getElementById('case-modal-title').textContent = `${caseObj.icon} OPENING ${caseObj.name.toUpperCase()}...`;
+
+      resultBox.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem;">Spinning quantum chamber...</div>`;
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0px)';
+      track.innerHTML = '';
+
+      const TOTAL_SLOTS = 46;
+      const WIN_INDEX = 38;
+      const winningSkin = rollSkinFromPool(caseObj.pool);
+      const winningWear = rollWear();
+
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        const skin = (i === WIN_INDEX) ? winningSkin : rollSkinFromPool(caseObj.pool);
+        const rar = RARITIES[skin.rarity];
+        const isGold = skin.rarity === 'gold';
+
+        const card = document.createElement('div');
+        card.className = 'roulette-item';
+        card.style.borderBottomColor = rar.color;
+        if (isGold) {
+          card.style.background = 'linear-gradient(180deg, rgba(251, 191, 36, 0.25), #0f172a)';
+        }
+        card.innerHTML = `
+          <div class="roulette-icon">${isGold ? '★' : skin.icon}</div>
+          <div class="roulette-name" style="color:${rar.color}">${isGold ? '★ Rare Special Item ★' : skin.name}</div>
+          <div class="roulette-rarity" style="color:${rar.color}">${rar.name}</div>
+        `;
+        track.appendChild(card);
+      }
+
+      modal.classList.add('open');
+
+      // Calculate exact offset so WIN_INDEX lands under center needle
+      const viewportWidth = track.parentElement.clientWidth;
+      const itemWidth = 140; // 130px width + 10px gap
+      const jitter = (Math.random() - 0.5) * 70;
+      const targetX = (WIN_INDEX * itemWidth) + 65 - (viewportWidth / 2) + jitter;
+
+      // Play CS2-style roulette tick sounds during spin
+      let lastTickSlot = -1;
+      const startTime = performance.now();
+      const duration = 4300;
+
+      function tickWatcher(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        // Approximate cubic-bezier ease-out curve
+        const eased = 1 - Math.pow(1 - progress, 3.2);
+        const currentOffset = eased * targetX;
+        const currentSlot = Math.floor((currentOffset + viewportWidth / 2) / itemWidth);
+
+        if (currentSlot !== lastTickSlot) {
+          lastTickSlot = currentSlot;
+          playTone(760, 'triangle', 0.025, 0.045);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(tickWatcher);
+        }
+      }
+      requestAnimationFrame(tickWatcher);
+
+      // Start CSS hardware-accelerated roll
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          track.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.85, 0.18, 1)`;
+          track.style.transform = `translateX(-${targetX}px)`;
+        });
+      });
+
+      // Reveal drop when spin stops
+      setTimeout(() => {
+        const finalMult = +(winningSkin.bonusMult * winningWear.mult).toFixed(2);
+        const finalSell = Math.floor(winningSkin.sellValue * winningWear.mult);
+        const newItem = {
+          uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          skinId: winningSkin.id,
+          wearName: winningWear.name,
+          mult: finalMult,
+          sellVal: finalSell
+        };
+        state.inventory.push(newItem);
+
+        // Auto-equip if nothing equipped yet
+        if (!state.equippedUid) {
+          state.equippedUid = newItem.uid;
+          applyCrystalSkinVisuals();
+        }
+
+        const rar = RARITIES[winningSkin.rarity];
+        playTone(winningSkin.rarity === 'gold' || winningSkin.rarity === 'cov' ? 920 : 620, 'sine', 0.35, 0.14);
+
+        resultBox.innerHTML = `
+          <div class="result-banner" style="color:${rar.color}">
+            ${winningSkin.icon} ${winningSkin.name} (${winningWear.name})
+          </div>
+          <div style="font-size: 0.85rem; color: #cbd5e1;">
+            Rarity: <strong style="color:${rar.color}">${rar.name}</strong> &nbsp;•&nbsp;
+            Bonus: <strong style="color:var(--green)">${finalMult.toFixed(2)}x All Energy</strong>
+          </div>
+          <div class="result-actions">
+            <button class="btn-small" id="unbox-equip-btn" style="border-color: var(--accent);">✨ Equip Now</button>
+            <button class="btn-small" id="unbox-close-btn">🎒 Keep in Inventory</button>
+          </div>
+        `;
+
+        document.getElementById('unbox-equip-btn').onclick = () => {
+          equipSkin(newItem.uid);
+          modal.classList.remove('open');
+          isOpeningCase = false;
+        };
+
+        document.getElementById('unbox-close-btn').onclick = () => {
+          modal.classList.remove('open');
+          isOpeningCase = false;
+        };
+
+        renderInventory();
+        renderCases();
+        saveGame();
+      }, duration + 150);
+    }
+
+    function equipSkin(uid) {
+      state.equippedUid = (state.equippedUid === uid) ? null : uid;
+      applyCrystalSkinVisuals();
+      renderInventory();
+      updateUI();
+      playTone(580, 'sine', 0.1, 0.08);
+    }
+
+    function sellSkin(uid) {
+      const idx = state.inventory.findIndex(i => i.uid === uid);
+      if (idx === -1) return;
+      const item = state.inventory[idx];
+      state.energy += item.sellVal;
+      state.totalEnergy += item.sellVal;
+      if (state.equippedUid === uid) {
+        state.equippedUid = null;
+        applyCrystalSkinVisuals();
+      }
+      state.inventory.splice(idx, 1);
+      playTone(480, 'triangle', 0.1, 0.08);
+      showToast(`💰 Sold ${SKINS_DB[item.skinId].name} for +${formatNum(item.sellVal)} Energy`);
+      renderInventory();
+      updateUI();
+    }
+
+    // --- BUY MODES & TABS ---
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -1849,7 +2596,6 @@
       });
     });
 
-    // Click Power Buy Mode buttons
     document.querySelectorAll('.click-mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.click-mode-btn').forEach(b => b.classList.remove('active'));
@@ -1859,7 +2605,6 @@
       });
     });
 
-    // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1873,7 +2618,7 @@
     document.getElementById('prestige-btn').addEventListener('click', () => {
       const claimable = getClaimableDarkMatter();
       if (claimable <= 0) return;
-      if (!confirm(`Ascend now to gain +${claimable} Dark Matter? Your Energy, Click Upgrades, Generators, and Research will reset.`)) return;
+      if (!confirm(`Ascend now to gain +${claimable} Dark Matter? Your Crystal Skins will stay in your inventory!`)) return;
 
       state.darkMatter += claimable;
       state.energy = 0;
@@ -1903,14 +2648,8 @@
       localStorage.setItem('quantum_crystal_settings_v1', JSON.stringify(settings));
     }
 
-    document.getElementById('settings-btn').addEventListener('click', () => {
-      settingsModal.classList.add('open');
-    });
-
-    document.getElementById('close-settings').addEventListener('click', () => {
-      settingsModal.classList.remove('open');
-    });
-
+    document.getElementById('settings-btn').addEventListener('click', () => settingsModal.classList.add('open'));
+    document.getElementById('close-settings').addEventListener('click', () => settingsModal.classList.remove('open'));
     settingsModal.addEventListener('click', (e) => {
       if (e.target === settingsModal) settingsModal.classList.remove('open');
     });
@@ -2036,6 +2775,102 @@
       });
     }
 
+    function renderCases() {
+      const container = document.getElementById('tab-cases');
+      container.innerHTML = '';
+
+      CASES_DATA.forEach(c => {
+        const canAfford = state.energy >= c.cost && !isOpeningCase;
+        const card = document.createElement('div');
+        card.className = 'case-card';
+
+        const pillsHtml = c.pool.map(skinId => {
+          const s = SKINS_DB[skinId];
+          const rar = RARITIES[s.rarity];
+          return `<span class="skin-pill" style="border-left-color:${rar.color}; color:${rar.color}">${s.rarity === 'gold' ? '★ Rare Special' : s.name}</span>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="case-header">
+            <div class="case-left">
+              <div class="case-box-art">${c.icon}</div>
+              <div>
+                <div class="case-title">${c.name}</div>
+                <div class="case-sub">${c.desc}</div>
+              </div>
+            </div>
+          </div>
+          <div class="case-odds-bar" title="CS2 Drop Odds: Blue 79.9% | Purple 16% | Pink 3.2% | Red 0.64% | Gold 0.26%">
+            <div style="width:79.92%; background:var(--rar-mil)"></div>
+            <div style="width:15.98%; background:var(--rar-res)"></div>
+            <div style="width:3.20%; background:var(--rar-cla)"></div>
+            <div style="width:0.64%; background:var(--rar-cov)"></div>
+            <div style="width:0.26%; background:var(--rar-gold)"></div>
+          </div>
+          <div class="case-actions">
+            <div class="case-preview-pills">${pillsHtml}</div>
+            <button class="btn-open-case" data-case="${c.id}" ${canAfford ? '' : 'disabled'}>
+              🔑 Open (${formatNum(c.cost)})
+            </button>
+          </div>
+        `;
+        card.querySelector('.btn-open-case').onclick = () => openCase(c.id);
+        container.appendChild(card);
+      });
+    }
+
+    function renderInventory() {
+      const grid = document.getElementById('inventory-grid');
+      document.getElementById('inv-count-tab').textContent = state.inventory.length;
+
+      const totalVal = state.inventory.reduce((sum, item) => sum + item.sellVal, 0);
+      document.getElementById('inv-total-value').textContent = `Total Value: ${formatNum(totalVal)}`;
+
+      grid.innerHTML = '';
+      if (state.inventory.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; color: var(--text-muted); padding: 28px; font-size: 0.9rem;">
+          Your inventory is empty. Open a CS2 Crystal Case in the <strong>📦 Cases</strong> tab to unbox rare crystal skins!
+        </div>`;
+        return;
+      }
+
+      // Sort by multiplier descending so rarest skins appear first
+      const sorted = [...state.inventory].sort((a, b) => b.mult - a.mult);
+
+      sorted.forEach(item => {
+        const skin = SKINS_DB[item.skinId];
+        const rar = RARITIES[skin.rarity];
+        const isEquipped = state.equippedUid === item.uid;
+
+        const card = document.createElement('div');
+        card.className = 'inv-card' + (isEquipped ? ' equipped' : '');
+        card.style.borderBottomColor = rar.color;
+
+        card.innerHTML = `
+          <div class="inv-top">
+            <div class="inv-swatch" style="background: radial-gradient(circle, ${skin.colors.primary}, ${skin.colors.deep})">
+              ${skin.icon}
+            </div>
+            <div>
+              <div class="inv-name" style="color:${rar.color}">${skin.name}</div>
+              <div class="inv-wear">${item.wearName}</div>
+            </div>
+          </div>
+          <div class="inv-bonus">⚡ ${item.mult.toFixed(2)}x All Production</div>
+          <div class="inv-btns">
+            <button class="btn-equip ${isEquipped ? 'active' : ''}">
+              ${isEquipped ? '✔ Equipped' : 'Equip'}
+            </button>
+            <button class="btn-sell">Sell +${formatNum(item.sellVal)}</button>
+          </div>
+        `;
+
+        card.querySelector('.btn-equip').onclick = () => equipSkin(item.uid);
+        card.querySelector('.btn-sell').onclick = () => sellSkin(item.uid);
+        grid.appendChild(card);
+      });
+    }
+
     function renderUpgrades() {
       const container = document.getElementById('tab-upgrades');
       container.innerHTML = '';
@@ -2064,38 +2899,6 @@
         `;
         container.appendChild(card);
       });
-    }
-
-    function renderAchievements() {
-      const list = document.getElementById('achievements-list');
-      list.innerHTML = '';
-
-      ACHIEVEMENTS_DATA.forEach(a => {
-        const unlocked = state.achievements.includes(a.id);
-        const item = document.createElement('div');
-        item.className = 'ach-item' + (unlocked ? ' unlocked' : '');
-        item.innerHTML = `
-          <div class="ach-icon">${unlocked ? a.icon : '🔒'}</div>
-          <div>
-            <div class="ach-name">${a.name}</div>
-            <div class="ach-desc">${a.desc}</div>
-          </div>
-        `;
-        list.appendChild(item);
-      });
-    }
-
-    function checkAchievements() {
-      let changed = false;
-      ACHIEVEMENTS_DATA.forEach(a => {
-        if (!state.achievements.includes(a.id) && a.check()) {
-          state.achievements.push(a.id);
-          showToast(`🏆 Milestone Unlocked: ${a.name}`);
-          playTone(620, 'triangle', 0.2, 0.1);
-          changed = true;
-        }
-      });
-      if (changed) renderAchievements();
     }
 
     function updateUI() {
@@ -2153,6 +2956,12 @@
         }
       });
 
+      // Case open buttons affordable state
+      document.querySelectorAll('.btn-open-case').forEach(btn => {
+        const c = CASES_DATA.find(x => x.id === btn.dataset.case);
+        if (c) btn.disabled = state.energy < c.cost || isOpeningCase;
+      });
+
       // Research tab
       const availableUpgrades = UPGRADES_DATA.filter(u => !state.upgrades.includes(u.id) && u.req());
       const upgCards = document.querySelectorAll('.upgrade-card');
@@ -2168,15 +2977,17 @@
     }
 
     function renderAll() {
+      applyCrystalSkinVisuals();
       renderGenerators();
       renderClickUpgrades();
+      renderCases();
+      renderInventory();
       renderUpgrades();
-      renderAchievements();
       updateUI();
     }
 
     // --- SAVE / LOAD ---
-    const SAVE_KEY = 'quantum_crystal_clicker_v3';
+    const SAVE_KEY = 'quantum_crystal_clicker_v4';
 
     function saveGame() {
       state.lastSave = Date.now();
@@ -2194,13 +3005,14 @@
       applySettings();
 
       const raw = localStorage.getItem(SAVE_KEY)
-        || localStorage.getItem('quantum_crystal_clicker_v2')
-        || localStorage.getItem('quantum_crystal_clicker_v1');
+        || localStorage.getItem('quantum_crystal_clicker_v3')
+        || localStorage.getItem('quantum_crystal_clicker_v2');
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
         state = { ...state, ...parsed };
         if (!state.clickUpgrades) state.clickUpgrades = {};
+        if (!Array.isArray(state.inventory)) state.inventory = [];
         GENERATORS_DATA.forEach(g => {
           if (typeof state.generators[g.id] !== 'number') state.generators[g.id] = 0;
         });
@@ -2236,8 +3048,8 @@
     document.getElementById('reset-btn').addEventListener('click', () => {
       if (confirm('Are you sure you want to wipe all save data?')) {
         localStorage.removeItem(SAVE_KEY);
+        localStorage.removeItem('quantum_crystal_clicker_v3');
         localStorage.removeItem('quantum_crystal_clicker_v2');
-        localStorage.removeItem('quantum_crystal_clicker_v1');
         location.reload();
       }
     });
@@ -2259,7 +3071,6 @@
       }
 
       renderBackground();
-      checkAchievements();
       updateUI();
       requestAnimationFrame(gameLoop);
     }
